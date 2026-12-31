@@ -1,0 +1,420 @@
+{
+  "checks": [
+    {
+      "path": "scripts/client/helpers/__init__.pyc",
+      "severity": "feature",
+      "feature": "Client language detection (getClientLanguage)",
+      "symbols": ["getClientLanguage"]
+    },
+    {
+      "path": "scripts/client/gui/mods/__init__.pyc",
+      "severity": "critical",
+      "feature": "Mod loader",
+      "symbols": ["init", "fini", "_findValidMODs"]
+    },
+    {
+      "path": "scripts/client/gui/shared/utils/HangarSpace.pyc",
+      "severity": "critical",
+      "feature": "Hangar lifecycle (IHangarSpace)",
+      "classes": {
+        "HangarSpace": {
+          "methods": {
+            "spaceInited": ["self"]
+          }
+        }
+      },
+      "symbols": ["onSpaceCreate"]
+    },
+    {
+      "path": "scripts/client/PlayerEvents.pyc",
+      "severity": "critical",
+      "feature": "Battle/account lifecycle events",
+      "symbols": ["onAvatarBecomeNonPlayer", "onAccountBecomeNonPlayer", "onDisconnected"]
+    },
+    {
+      "path": "scripts/client/notification/NotificationMVC.pyc",
+      "severity": "critical",
+      "feature": "Interactive Notification Center dispatch",
+      "symbols": ["g_instance"],
+      "classes": {
+        "_NotificationMVC": {
+          "methods": {
+            "handleAction": ["self", "typeID", "entityID", "action"],
+            "getModel": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/notification/NotificationsModel.pyc",
+      "severity": "critical",
+      "feature": "NotificationsModel CRUD",
+      "classes": {
+        "NotificationsModel": {
+          "methods": {
+            "addNotification": ["self", "notification"],
+            "updateNotification": ["self", "typeID", "entityID", "entity", "isStateChanged"],
+            "removeNotification": ["self", "typeID", "entityID"],
+            "hasNotification": ["self", "typeID", "entityID"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/notification/decorators.pyc",
+      "severity": "critical",
+      "feature": "MessageDecorator base",
+      "classes": {
+        "MessageDecorator": {
+          "methods": {
+            "_make": ["self", "entity", "settings"],
+            "getType": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/notification/settings.pyc",
+      "severity": "critical",
+      "feature": "Notification types and button states",
+      "symbols": ["NOTIFICATION_TYPE", "NOTIFICATION_BUTTON_STATE", "MESSAGE", "DEFAULT", "VISIBLE", "HIDDEN"]
+    },
+    {
+      "path": "scripts/client/gui/SystemMessages.pyc",
+      "severity": "critical",
+      "feature": "Summary notifications (SystemMessages)",
+      "symbols": ["pushMessage", "SM_TYPE"]
+    },
+    {
+      "path": "scripts/client/messenger/__init__.pyc",
+      "severity": "critical",
+      "feature": "Messenger settings (g_settings)",
+      "symbols": ["g_settings"]
+    },
+    {
+      "path": "scripts/client/messenger/doc_loaders/html_templates.pyc",
+      "severity": "critical",
+      "feature": "ServiceChannel HTML message templates",
+      "classes": {
+        "MessageTemplates": {
+          "methods": {
+            "format": ["self", "key", "ctx"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/pet_system/pet_controller.pyc",
+      "severity": "feature",
+      "feature": "Pet system first-click synergy",
+      "classes": {
+        "PetSystemController": {
+          "methods": {
+            "isEnabled": ["self"],
+            "isFirstClickEnable": ["self"],
+            "getActivePet": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/pet_system/processor.pyc",
+      "severity": "feature",
+      "feature": "FirstClickSynergyProcessor",
+      "classes": {
+        "FirstClickSynergyProcessor": {
+          "methods": {
+            "__init__": ["self", "petID"],
+            "_request": ["self", "callback"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/clans/cache_providers/clan_supply_provider.pyc",
+      "severity": "feature",
+      "feature": "Clan Supply Tour of Duty provider",
+      "classes": {
+        "ClanSupplyProvider": {
+          "methods": {
+            "getQuestsInfo": ["self", "useFake"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/wgcg/clan_supply/contexts.pyc",
+      "severity": "feature",
+      "feature": "Clan Supply ClaimRewardsCtx",
+      "classes": {
+        "ClaimRewardsCtx": {
+          "methods": {
+            "getRequestType": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/clans/data_wrapper/clan_supply.pyc",
+      "severity": "feature",
+      "feature": "Clan Supply data wrappers",
+      "symbols": ["DataNames", "QuestStatus", "REWARD_AVAILABLE", "QUESTS_INFO", "QUESTS_INFO_POST"]
+    },
+    {
+      "path": "scripts/client/gui/shared/gui_items/processors/common.pyc",
+      "severity": "feature",
+      "feature": "Crew post-progression claim processor",
+      "classes": {
+        "ClaimRewardForPostProgression": {
+          "methods": {
+            "__init__": ["self", "xppToConvert"],
+            "_request": ["self", "callback"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/impl/auxiliary/crew_books_helper.pyc",
+      "severity": "feature",
+      "feature": "CrewBooksViewedCache threshold",
+      "symbols": ["crewBooksViewedCache", "xppToConvert"]
+    },
+    {
+      "pkg": "advent_calendar.pkg",
+      "optional_pkg": true,
+      "path": "advent_calendar/scripts/client/advent_calendar/gui/feature/processor.pyc",
+      "severity": "feature",
+      "feature": "Advent Calendar door processor (seasonal)",
+      "classes": {
+        "AdventCalendarDoorsProcessor": {
+          "methods": {
+            "__init__": ["self", "dayID", "currency"],
+            "_request": ["self", "callback"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "advent_calendar.pkg",
+      "optional_pkg": true,
+      "path": "advent_calendar/scripts/client/advent_calendar/gui/game_control/advent_calendar_controller.pyc",
+      "severity": "feature",
+      "feature": "Advent Calendar controller (seasonal)",
+      "classes": {
+        "AdventCalendarController": {
+          "methods": {
+            "isAvailableAndActivePhase": ["self"],
+            "getCurrentDayNumber": ["self"],
+            "isDoorOpened": ["self", "dayID"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/processor.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops resources, piggy bank, free sacks & Gift Machine processors (seasonal)",
+      "classes": {
+        "CollectingResourcesProcessor": {
+          "methods": {
+            "_request": ["self", "callback"]
+          }
+        },
+        "PiggyBankRewardsProcessor": {
+          "methods": {
+            "_request": ["self", "callback"]
+          }
+        },
+        "HOLootBoxOpenProcessor": {
+          "methods": {
+            "__init__": ["self", "lootBoxItem", "count"],
+            "_request": ["self", "callback"]
+          }
+        },
+        "ApplyHOCoinProcessor": {
+          "methods": {
+            "_errorHandler": ["self", "code", "errStr", "ctx"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/helpers/ho_resource_collecting_helper.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops resource collecting helper (seasonal)",
+      "symbols": ["isCollectingAvailable"]
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/helpers/ho_piggy_bank_helper.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops piggy bank helper (seasonal)",
+      "symbols": ["getPiggyBankStatus"]
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/gui/game_control/friend_service_controller.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops FriendServiceController (seasonal)",
+      "classes": {
+        "FriendServiceController": {
+          "methods": {
+            "isServiceEnabled": ["self"],
+            "updateFriendList": ["self", "callback"],
+            "enterFriendHangar": ["self", "spaId", "callback"],
+            "collectFriendResources": ["self", "callback"],
+            "leaveFriendHangar": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/helpers/ho_sacks_helper.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops free sacks helper (seasonal)",
+      "classes": {
+        "HOSacksHelper": {
+          "methods": {
+            "getAllBoxes": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/common/holiday_ops_common/ho_constants.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops SackLootBox constants (seasonal)",
+      "symbols": ["SackLootBox", "TYPE", "LEVEL_1", "ALL"]
+    },
+    {
+      "pkg": "grinch_progression.pkg",
+      "optional_pkg": true,
+      "path": "grinch_progression/scripts/client/grinch_progression/gui/game_control/grinch_progression_controller.pyc",
+      "severity": "feature",
+      "feature": "Winter Raid GrinchProgressionController (seasonal)",
+      "classes": {
+        "GrinchProgressionController": {
+          "methods": {
+            "isEnabled": ["self"],
+            "getActiveChapters": ["self"],
+            "getUserProgression": ["self"],
+            "getPoints": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "grinch_progression.pkg",
+      "optional_pkg": true,
+      "path": "grinch_progression/scripts/client/grinch_progression/gui/shared/gui_items/processors/processors.pyc",
+      "severity": "feature",
+      "feature": "Winter Raid OpenStepForChapter processor (seasonal)",
+      "classes": {
+        "OpenStepForChapter": {
+          "methods": {
+            "__init__": ["self", "chapterID", "stepID"],
+            "_request": ["self", "callback"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "grinch_progression.pkg",
+      "optional_pkg": true,
+      "path": "grinch_progression/scripts/common/grinch_progression_common/__init__.pyc",
+      "severity": "feature",
+      "feature": "Winter Raid getAvailableForClaimingSteps (seasonal)",
+      "symbols": ["getAvailableForClaimingSteps"]
+    },
+    {
+      "path": "scripts/client/gui/game_control/battle_pass_controller.pyc",
+      "severity": "feature",
+      "feature": "Battle Pass manual-choice reminder (read-only)",
+      "classes": {
+        "BattlePassController": {
+          "methods": {
+            "isEnabled": ["self"],
+            "isOfferEnabled": ["self"],
+            "getNotChosenRewardCount": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/game_control/seniority_awards_controller.pyc",
+      "severity": "feature",
+      "feature": "Well-Deserved Reward reminder (read-only)",
+      "classes": {
+        "SeniorityAwardsController": {
+          "methods": {
+            "isAvailable": ["self"],
+            "isEligibleToReward": ["self"],
+            "isRewardReceived": ["self"],
+            "isVehicleSelectionAvailable": ["self"],
+            "getSACoin": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/server_events/personal_missions_cache.pyc",
+      "severity": "feature",
+      "feature": "Personal Missions manual-claim reminder (read-only)",
+      "classes": {
+        "PersonalMissionsCache": {
+          "methods": {
+            "getAllQuests": ["self", "branches"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/helpers/gift_machine_helper.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops Gift Machine helpers (seasonal)",
+      "symbols": ["getHOCoins", "getCoinID", "getCoinType", "getCoinToken"]
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/helpers/ho_currencies_helper.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops currencies helper & token event (seasonal)",
+      "symbols": ["onHOCoinsUpdate"],
+      "classes": {
+        "HOCurrenciesHelper": {
+          "methods": {
+            "getCoins": ["self"],
+            "getCoinsCount": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "pkg": "holiday_ops.pkg",
+      "optional_pkg": true,
+      "path": "holiday_ops/scripts/client/holiday_ops/gui/game_control/gift_machine_controller.pyc",
+      "severity": "feature",
+      "feature": "Holiday Ops Gift Machine busy state guard (seasonal)",
+      "classes": {
+        "GiftMachineController": {
+          "methods": {
+            "isGiftMachineBusy": ["self"]
+          }
+        }
+      }
+    }
+  ]
+}

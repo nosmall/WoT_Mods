@@ -1,0 +1,163 @@
+{
+  "checks": [
+    {
+      "path": "scripts/client/gui/mods/__init__.pyc",
+      "severity": "critical",
+      "feature": "Mod loader",
+      "symbols": ["init", "fini", "_findValidMODs"]
+    },
+    {
+      "path": "scripts/client/gui/game_control/platoon_controller.pyc",
+      "severity": "critical",
+      "feature": "Variant B+C (IPlatoonController)",
+      "classes": {
+        "PlatoonController": {
+          "methods": {
+            "isInPlatoon": ["self"],
+            "getPlayerInfo": ["self"],
+            "isInQueue": ["self"],
+            "isInSearch": ["self"],
+            "isAnyPlatoonUIShown": ["self"],
+            "evaluateVisibility": ["self", "toggleUI"],
+            "togglePlayerReadyAction": ["self", "skipAmmocheck", "callback"],
+            "isInCoolDown": ["self", "requestType"],
+            "getPrbEntity": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/shared/utils/HangarSpace.pyc",
+      "severity": "critical",
+      "feature": "Variant B+C (IHangarSpace)",
+      "classes": {
+        "HangarSpace": {
+          "methods": {
+            "spaceInited": ["self"]
+          }
+        }
+      },
+      "symbols": ["onSpaceCreate"]
+    },
+    {
+      "path": "scripts/client/PlayerEvents.pyc",
+      "severity": "critical",
+      "feature": "Variant B (battle lifecycle events)",
+      "symbols": ["onAvatarBecomeNonPlayer", "onAccountBecomeNonPlayer", "onDisconnected"]
+    },
+    {
+      "path": "scripts/client/gui/InputHandler.pyc",
+      "severity": "critical",
+      "feature": "Variant C (garage hotkey)",
+      "symbols": ["g_instance"],
+      "classes": {
+        "_InputHandler": {
+          "methods": {
+            "handleKeyEvent": ["self", "event"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/Keys.pyc",
+      "severity": "critical",
+      "feature": "Variant C (default key names)",
+      "symbols": ["KEY_F8", "KEY_Q", "KEY_R"]
+    },
+    {
+      "path": "scripts/client/skeletons/gui/game_control.pyc",
+      "severity": "critical",
+      "feature": "DI skeleton IPlatoonController",
+      "symbols": ["IPlatoonController"]
+    },
+    {
+      "path": "scripts/client_common/adisp.pyc",
+      "severity": "critical",
+      "feature": "Async ready action",
+      "symbols": ["adisp_process"]
+    },
+    {
+      "path": "scripts/client/gui/prb_control/settings.pyc",
+      "severity": "critical",
+      "feature": "REQUEST_TYPE & UNIT_RESTRICTION",
+      "symbols": [
+        "REQUEST_TYPE",
+        "UNIT_RESTRICTION",
+        "SET_PLAYER_STATE",
+        "NOT_READY_IN_SLOTS",
+        "COMMANDER_VEHICLE_NOT_SELECTED"
+      ]
+    },
+    {
+      "path": "scripts/client/gui/impl/lobby/page/prebattle_presenter.pyc",
+      "severity": "feature",
+      "feature": "Variant A (smart_battle_button)",
+      "classes": {
+        "PrebattlePresenter": {
+          "methods": {
+            "_onAction": ["self", "event"],
+            "__setStates": ["self"]
+          }
+        }
+      },
+      "symbols": ["_PrebattlePresenter__enabled", "_PrebattlePresenter__platoonCtrl", "_PrebattlePresenter__setStates"]
+    },
+    {
+      "path": "scripts/client/gui/impl/gen/view_models/views/lobby/page/header/prebattle_model.pyc",
+      "severity": "feature",
+      "feature": "Variant A (PrebattleModel)",
+      "symbols": [
+        "BATTLE_START_ACTION_TYPE",
+        "BATTLE_READY_ACTION_TYPE",
+        "ACTION_ENABLED",
+        "PLAYER_CREATOR",
+        "PLAYER_READY",
+        "READINESS_AVAILABLE",
+        "getStates"
+      ]
+    },
+    {
+      "path": "scripts/client/gui/prb_control/entities/base/unit/entity.pyc",
+      "severity": "feature",
+      "feature": "Variant A (vehicle readiness check)",
+      "classes": {
+        "UnitEntity": {
+          "methods": {
+            "isVehiclesReadyToBattle": ["self"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/skeletons/gui/shared/utils/__init__.pyc",
+      "severity": "critical",
+      "feature": "DI skeleton IHangarSpace",
+      "symbols": ["IHangarSpace"]
+    },
+    {
+      "path": "scripts/client/helpers/dependency.pyc",
+      "severity": "critical",
+      "feature": "DI helper dependency.instance",
+      "symbols": ["instance"]
+    },
+    {
+      "path": "scripts/client/helpers/__init__.pyc",
+      "severity": "feature",
+      "feature": "Client language detection (getClientLanguage)",
+      "symbols": ["getClientLanguage"]
+    },
+    {
+      "path": "scripts/client/gui/prb_control/entities/random/squad/actions_validator.pyc",
+      "severity": "feature",
+      "feature": "Variant A (BalancedSquad commander restriction)",
+      "classes": {
+        "BalancedSquadSlotsValidator": {
+          "methods": {
+            "_validate": ["self"]
+          }
+        }
+      },
+      "symbols": ["COMMANDER_VEHICLE_NOT_SELECTED"]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Releases & Downloads
+    url: https://github.com/nosmall/WoT_Mods/releases/latest
+    about: Download the latest .wotmod packages and _with_menu.zip bundles.

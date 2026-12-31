@@ -1,0 +1,9 @@
+{
+  "id": "nosmall.auto_collector",
+  "version": "0.4.0",
+  "verified_wot_version": "2.4.2.2",
+  "name": "Auto Collector",
+  "description": "Safely collects free garage rewards (Clan Supply Tour of Duty, Pet first-click synergy, Crew post-progression, Holiday Ops resources/piggy bank/free sacks/friends, optional off-by-default Gift Machine token spinner, Advent Calendar free doors, Winter Raid progression) with unified compact CZ/EN notifications, read-only manual-choice reminders, interactive notifications, optional ModsSettingsAPI UI, and strict exclusion of large lootboxes.",
+  "author": "nosmall",
+  "entry_module": "mod_auto_collector"
+}

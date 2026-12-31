@@ -1,0 +1,39 @@
+# Build outputs
+dist/
+build/
+extras/*/dist/
+*.wotmod
+*.pyc
+*.pyo
+__pycache__/
+
+# Extras local runtime data
+extras/*/src/config.psd1
+extras/*/src/logs/
+extras/*/src/backups/
+extras/*/dev/
+
+# Local config, scripts, and secrets
+.author-profile
+config.local.json
+*.local.py
+*.local.ps1
+*.local.sh
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+
+# Logs and temp files
+*.log
+*.bak
+*.tmp
+.agent/
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/

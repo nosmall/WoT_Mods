@@ -1,0 +1,87 @@
+# -*- coding: utf-8 -*-
+"""Shared constants and default configuration (Single Source of Truth)."""
+
+from __future__ import unicode_literals
+
+MOD_ID = str('nosmall.platoon_quick_ready')
+try:
+    from ._build_meta import MOD_VERSION
+except ImportError:
+    MOD_VERSION = str('dev')
+LOG_PREFIX = str('[PlatoonQuickReady]')
+CONFIG_PATH = str('mods/configs/nosmall/platoon_quick_ready/config.json')
+
+DEFAULT_CONFIG = {
+    '_comments': {
+        '_info': (
+            'Konfigurace modu Platoon Quick Ready (při použití volitelného ModsSettingsAPI '
+            'lze měnit živě ve hře, jinak po ruční úpravě restartuj hru).'
+        ),
+        'enabled': 'Hlavní vypínač celého modu (true = zapnuto, false = vypnuto).',
+        'debug_log': 'Podrobné diagnostické logování do game.log (true/false; běžně nech false).',
+        'auto_open_window': {
+            '_info': 'Varianta B: automatické otevírání okna čety v garáži.',
+            'enabled': 'Zapnutí automatického otevírání okna čety (true/false).',
+            'after_battle': 'Otevřít okno čety po návratu z bitvy do garáže (true/false).',
+            'on_lobby_enter': 'Otevřít okno čety i při prvním vstupu do garáže po startu hry (true/false).',
+            'only_when_not_ready': 'true = otevírat jen pokud ještě nejsi Připraven; false = vždy.',
+            'only_when_commander': 'true = otevírat jen když jsi velitel čety; false = i jako člen.',
+            'delay_seconds': 'Zpoždění před prvním pokusem o otevření po načtení garáže (0.0 až 10.0 s).',
+            'retry_delay_seconds': 'Interval mezi opakovanými pokusy při synchronizaci čety (0.1 až 5.0 s).',
+            'max_retries': 'Maximální počet opakovaných pokusů (0 až 20).',
+        },
+        'hotkey': {
+            '_info': 'Varianta C: klávesová zkratka v garáži pro stav Připraven/Nepřipraven.',
+            'enabled': 'Zapnutí klávesové zkratky (true/false).',
+            'combo': (
+                'Kombinace kláves (např. "ALT+Q", "F8", "CTRL+SHIFT+R"; prázdné "" vypne). '
+                'Pozn.: ALT+R může odchytávat NVIDIA/AMD Overlay; na CZ klávesnici používej '
+                'levý Alt (pravý AltGr = CTRL+ALT mod nespustí).'
+            ),
+            'only_set_ready': (
+                'false = výchozí přepínání Připraven <-> Nepřipraven; '
+                'true = zkratka pouze nastaví Připraven (nechtěným stiskem stav nezruší).'
+            ),
+            'skip_ammo_check': 'false = zachovat kontrolu munice hry; true = přeskočit kontrolu munice.',
+        },
+        'smart_battle_button': {
+            '_info': (
+                'Varianta A: chytré horní tlačítko BITVA! v garáži. Když je tlačítko '
+                'zašedlé kvůli nepřipravenosti v četě (a tvůj tank je validní), zobrazí se '
+                'jako aktivní Připraven! a klik tě označí jako připraveného. Pokud může '
+                'velitel rovnou do bitvy, zůstane nativní červené BITVA!.'
+            ),
+            'enabled': 'Zapnutí Varianty A (výchozí false; true = aktivovat).',
+            'skip_ammo_check': 'false = zachovat kontrolu munice hry; true = přeskočit kontrolu munice.',
+        },
+    },
+    'enabled': True,
+    'debug_log': False,
+    'auto_open_window': {
+        'enabled': True,
+        'after_battle': True,
+        'on_lobby_enter': False,
+        'only_when_not_ready': True,
+        'only_when_commander': False,
+        'delay_seconds': 0.8,
+        'retry_delay_seconds': 0.5,
+        'max_retries': 6,
+    },
+    'hotkey': {
+        'enabled': True,
+        'combo': 'ALT+Q',
+        'only_set_ready': False,
+        'skip_ammo_check': False,
+    },
+    'smart_battle_button': {
+        'enabled': False,
+        'skip_ammo_check': False,
+    },
+}
+
+MIN_DELAY_SECONDS = 0.0
+MAX_DELAY_SECONDS = 10.0
+MIN_RETRY_DELAY_SECONDS = 0.1
+MAX_RETRY_DELAY_SECONDS = 5.0
+MIN_MAX_RETRIES = 0
+MAX_MAX_RETRIES = 20

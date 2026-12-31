@@ -1,0 +1,55 @@
+name: Bug Report / Hlášení chyby
+description: Report a bug, WoT patch breakage, or unexpected behavior in any mod.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Affected Mod / Dotčený mod
+      options:
+        - Auto Collector (auto_collector)
+        - Platoon Quick Ready (platoon_quick_ready)
+        - WoT_AntiSpy (extras/wot_antispy)
+        - Build / Release tooling
+    validations:
+      required: true
+
+  - type: input
+    id: mod_version
+    attributes:
+      label: Mod Version / Verze modu
+      placeholder: "e.g. 0.4.0 or wot-2.4.2.2-r1"
+    validations:
+      required: true
+
+  - type: input
+    id: wot_version
+    attributes:
+      label: World of Tanks Version / Verze WoT
+      placeholder: "e.g. 2.4.2.2"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: menu_installed
+    attributes:
+      label: Optional In-Game UI / Volitelné herní menu
+      options:
+        - label: I have ModsSettingsAPI + ModsListAPI installed
+        - label: Issue happens even without other mods installed
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Steps to Reproduce / Popis a postup reprodukce
+      description: Explain what happened and what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant game.log excerpt / Výpis z game.log
+      description: Enable `"debug_log": true` in config.json if possible and paste lines matching `[AutoCollector]`, `[PlatoonQuickReady]`, or Python Tracebacks. Please remove any personal info.
+      render: text

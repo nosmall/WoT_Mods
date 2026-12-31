@@ -1,0 +1,44 @@
+{
+  "menu_dependencies": [
+    {
+      "name": "ModsSettingsAPI",
+      "author": "izeberg",
+      "repo": "izeberg/modssettingsapi",
+      "license": "No explicit LICENSE file in upstream repository (credit and upstream link included)",
+      "release_tag": "latest",
+      "asset_prefixes": [
+        "izeberg.modssettingsapi_"
+      ]
+    },
+    {
+      "name": "ModsListAPI + OpenWG Gameface",
+      "author": "poliroid / wot-public-mods",
+      "repo": "wot-public-mods/mods-list",
+      "license": "MIT",
+      "release_tag": "latest",
+      "asset_prefixes": [
+        "me.poliroid.modslistapi_",
+        "net.openwg.gameface_"
+      ]
+    }
+  ],
+  "wot_antispy": {
+    "src_dir": "extras/wot_antispy/src",
+    "zip_name": "WoT_AntiSpy.zip",
+    "root_folder": "WoT_AntiSpy",
+    "ascii_only_extensions": [
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".cmd"
+    ],
+    "files": [
+      "run_WoT_AntiSpy.cmd",
+      "WoT_AntiSpy.ps1",
+      "WoT_AntiSpy.Core.psm1",
+      "config.example.psd1",
+      "README.md",
+      "docs/WG_TELEMETRY_ANALYSIS.md"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+name: Feature Request / Návrh funkce
+description: Suggest a new garage UX feature, safe free-reward collector, or improvement.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Target Mod / Cílový mod
+      options:
+        - Auto Collector (auto_collector)
+        - Platoon Quick Ready (platoon_quick_ready)
+        - New garage UX mod idea
+        - WoT_AntiSpy (extras/wot_antispy)
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve? / Co navrhuješ?
+      description: Keep in mind Fair Play rules (garage/lobby UX only, no battle mechanics, no spending currencies or opening paid lootboxes).
+    validations:
+      required: true

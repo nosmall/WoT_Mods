@@ -8,7 +8,7 @@
 
 Bezpečný open-source garážový mod pro **World of Tanks**, který průběžně zjišťuje a sbírá **výhradně bezplatné odměny bez volby hráče a bez otevírání velkých lootboxů**. Automaticky se lokalizuje do **češtiny / angličtiny** podle jazyka klienta (`cs` → CZ, jinak EN).
 
-### Přehled sběračů (v0.4.0)
+### Přehled sběračů
 
 Pořadí odpovídá zobrazení ve startovací kartě (od stálých garážových funkcí po sezónní akce):
 
@@ -171,7 +171,7 @@ Select-String -Path '<WOT_DIR>\game.log' -Pattern '\[AutoCollector\]|nosmall\.au
 
 A safe open-source garage UX mod for **World of Tanks** that detects and collects **strictly free, non-choice rewards without ever opening large lootboxes**. Automatically localizes to **Czech or English** using `helpers.getClientLanguage()` (`cs` → CZ, everything else → EN).
 
-### Supported Collectors (v0.4.0)
+### Supported Collectors
 
 Ordered from permanent garage features to seasonal events (matching the startup status card):
 

@@ -21,6 +21,11 @@ on:
         required: false
         default: false
         type: boolean
+      allow_unchanged_version:
+        description: "Allow releasing even if mod src/res changed without a version bump"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -46,6 +51,16 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      - name: Guard mod version bumps and README sync
+        env:
+          ALLOW_UNCHANGED: ${{ inputs.allow_unchanged_version || false }}
+        run: |
+          if [ "$ALLOW_UNCHANGED" = "true" ]; then
+            python3 tools/bump_version.py --check-release --allow-unchanged
+          else
+            python3 tools/bump_version.py --check-release
+          fi
 
       - name: Resolve release tag and title
         id: meta

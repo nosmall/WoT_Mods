@@ -4,7 +4,7 @@ Krátký kontrolní seznam, který minimalizuje riziko poškození instalace `<W
 
 ## A. Jednorázová příprava (před prvním nasazením)
 
-- [ ] Ověřit aktuální verzi hry v `<WOT_DIR>\version.xml` (nyní `2.4.2.2`).
+- [ ] Ověřit aktuální verzi hry v `<WOT_DIR>\version.xml` (porovnat s `verified_wot_version` v `mods/*/mod_meta.json`).
 - [ ] Vytvořit záložní kopii složek `mods\`, `res_mods\` (nebo alespoň `mods\configs\` a seznamu nainstalovaných `.wotmod` + `aslain_installed.xml`) mimo `<WOT_DIR>`.
 - [ ] Mít připravené 1–2 aktuální `.wotreplay` soubory z `<WOT_DIR>\replays\` (stejná verze jako klient) pro offline testování bitevních modů.
 - [ ] Připravit **Python 2.7** výhradně pro kompilaci `.py` → `.pyc` (nepřepisovat výchozí `python` v `PATH`, volat jej cíleně z build skriptu).

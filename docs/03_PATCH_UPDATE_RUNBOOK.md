@@ -21,7 +21,12 @@ Praktický návod, jak po novém patchi hry bezpečně ověřit kompatibilitu mo
    ```powershell
    python tools/check_compat.py --all --update-verified
    ```
-   *(Pokud byla potřeba úprava kódu, nejdřív zvedni `"version"` v `mods/<mod_name>/mod_meta.json` a znovu přestav.)*
+   *(Pokud byla potřeba úprava kódu modu, nejdřív zvedni jeho verzi přes `python tools/bump_version.py <mod_name> patch|minor|major` a znovu přestav.)*
+7. **Ověř a vydej GitHub Release (až po souhlasu):**
+   ```powershell
+   python tools/bump_version.py --check-release
+   ```
+   Poté commit na `main` začínající `release:` (např. `release: WoT <verze>`) a push (nebo ruční `Actions → Build & Publish Release Pack`).
 
 ---
 
@@ -63,8 +68,9 @@ Praktický návod, jak po novém patchi hry bezpečně ověřit kompatibilitu mo
 
 V `mods/<mod_name>/mod_meta.json`:
 
-* **Žádná změna kódu** (mod na novém patchi prošel kontrolou i smoke-testem): změnit pouze **`verified_wot_version`** (automaticky přes `python tools/check_compat.py --all --update-verified`).
-* **Oprava chyby nebo přizpůsobení novému API:** zvednout **`version`** (SemVer — např. `0.2.1` → `0.2.2`), doplnit/aktualizovat `compat_checks.json` a `tests/`, přestavět, otestovat a následně spustit `--update-verified`.
+* **Žádná změna kódu** (mod na novém patchi prošel kontrolou i smoke-testem): změnit pouze **`verified_wot_version`** (automaticky přes `python tools/check_compat.py --all --update-verified`, případně `python tools/bump_version.py --wot-version <verze>`).
+* **Oprava chyby nebo přizpůsobení novému API:** zvednout **`version`** přes `python tools/bump_version.py <mod_name> patch` (pro novou funkci `minor`, pro breaking změnu `major`), doplnit/aktualizovat `compat_checks.json` a `tests/`, přestavět, otestovat a následně spustit `--update-verified`.
+* **Automatická pojistka:** `python tools/bump_version.py --check-release` (spouští se i v GitHub Actions při releasu) zablokuje vydání, pokud se od posledního release tagu změnil kód v `src/` nebo `res/`, ale zůstala původní `version`, nebo pokud není synchronizovaný kořenový `README.md`.
 
 ---
 

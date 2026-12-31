@@ -41,6 +41,7 @@ Hotové balíčky najdeš na stránce **[Latest Release](https://github.com/nosm
 
 ```text
 WoT_Mods/
+├── .agents/                   # sdílené projektové AI skills (např. wot-release)
 ├── .github/                   # šablony Issues/PR a release workflow (GitHub Actions)
 ├── AGENTS.md                  # pravidla projektu a vývoje
 ├── Dockerfile                 # společný python:2.7.18-slim builder
@@ -49,6 +50,7 @@ WoT_Mods/
 ├── docs/                      # společná dokumentace a bezpečný workflow
 ├── tools/
 │   ├── build.py               # testy, kompilace, balení a deploy (--mod, --all, --new)
+│   ├── bump_version.py        # povýšení SemVer / WoT verze + fail-closed release guard
 │   ├── check_compat.py        # read-only kontrola API kompatibility po patchi WoT
 │   ├── package_release.py     # tvorba release assetů (.wotmod, *_with_menu.zip, pack, SHA256)
 │   ├── release_deps.json      # konfigurace upstream menu závislostí a whitelistu WoT_AntiSpy
@@ -88,10 +90,14 @@ python tools/build.py --mod platoon_quick_ready --deploy-only
 # Po aktualizaci hry: read-only kontrola API proti scripts.pkg
 python tools/check_compat.py --all
 python tools/check_compat.py --all --update-verified
+
+# Povýšení SemVer verze modu (automaticky synchronizuje README) a kontrola před releasem
+python tools/bump_version.py auto_collector patch
+python tools/bump_version.py --check-release
 ```
 
-* Verze modu (`version`) i ověřená verze hry (`verified_wot_version`) mají jediný zdroj pravdy v `mods/<mod_name>/mod_meta.json` — tabulka výše se aktualizuje automaticky při buildu nebo `--update-verified`.
-* **Automatický GitHub Release:** Commit na `main` se zprávou začínající `release:` (např. `release: WoT 2.4.2.2`) nebo ruční spuštění `Actions → Build & Publish Release Pack` spustí Python 2.7 testy v Dockeru, sestaví všechny mody, stáhne nejnovější `ModsSettingsAPI` / `ModsListAPI` / `OpenWG Gameface`, zabalí čisté `.wotmod`, `*_with_menu.zip`, kompletní pack i `WoT_AntiSpy.zip` a publikuje nový GitHub Release.
+* Verze modu (`version`) i ověřená verze hry (`verified_wot_version`) mají jediný zdroj pravdy v `mods/<mod_name>/mod_meta.json` — tabulka výše se aktualizuje automaticky při buildu, `bump_version.py` nebo `--update-verified`.
+* **Automatický GitHub Release:** Commit na `main` se zprávou začínající `release:` (např. `release: WoT <verze>`) nebo ruční spuštění `Actions → Build & Publish Release Pack` nejprve ověří povýšení verzí (`bump_version.py --check-release`), spustí Python 2.7 testy v Dockeru, sestaví všechny mody, stáhne nejnovější `ModsSettingsAPI` / `ModsListAPI` / `OpenWG Gameface`, zabalí čisté `.wotmod`, `*_with_menu.zip`, kompletní pack i `WoT_AntiSpy.zip` a publikuje nový GitHub Release.
 
 ### Bezpečnost a dokumentace
 
@@ -141,6 +147,7 @@ Prebuilt packages are published on the **[Latest Release](https://github.com/nos
 
 ```text
 WoT_Mods/
+├── .agents/                   # shared project AI skills (e.g. wot-release)
 ├── .github/                   # issue/PR templates and GitHub Actions release workflow
 ├── AGENTS.md                  # repository guidelines
 ├── Dockerfile                 # shared python:2.7.18-slim builder
@@ -149,6 +156,7 @@ WoT_Mods/
 ├── docs/                      # shared modding docs and safe workflow
 ├── tools/
 │   ├── build.py               # test, compile, package, deploy (--mod, --all, --new)
+│   ├── bump_version.py        # SemVer / WoT version bumper & fail-closed release guard
 │   ├── check_compat.py        # read-only API compatibility check after a WoT patch
 │   ├── package_release.py     # release packager (.wotmod, *_with_menu.zip, pack, SHA256)
 │   ├── release_deps.json      # upstream menu dependency config & WoT_AntiSpy whitelist
@@ -188,10 +196,14 @@ python tools/build.py --mod platoon_quick_ready --deploy-only
 # After a WoT patch: read-only API compatibility check against scripts.pkg
 python tools/check_compat.py --all
 python tools/check_compat.py --all --update-verified
+
+# Bump a mod SemVer version (auto-syncs README) and run the pre-release guard
+python tools/bump_version.py auto_collector patch
+python tools/bump_version.py --check-release
 ```
 
-* Both mod `version` and `verified_wot_version` have a single source of truth in `mods/<mod_name>/mod_meta.json` — the table above syncs automatically during build or `--update-verified`.
-* **Automated GitHub Releases:** Pushing a commit to `main` starting with `release:` (e.g. `release: WoT 2.4.2.2`) or manually running `Actions → Build & Publish Release Pack` runs Python 2.7 tests in Docker, compiles all mods, fetches the latest `ModsSettingsAPI` / `ModsListAPI` / `OpenWG Gameface`, packages standalone `.wotmod` files, `*_with_menu.zip` bundles, the all-in-one pack, and `WoT_AntiSpy.zip`, and publishes a GitHub Release.
+* Both mod `version` and `verified_wot_version` have a single source of truth in `mods/<mod_name>/mod_meta.json` — the table above syncs automatically during build, `bump_version.py`, or `--update-verified`.
+* **Automated GitHub Releases:** Pushing a commit to `main` starting with `release:` (e.g. `release: WoT <version>`) or manually running `Actions → Build & Publish Release Pack` verifies version bumps (`bump_version.py --check-release`), runs Python 2.7 tests in Docker, compiles all mods, fetches the latest `ModsSettingsAPI` / `ModsListAPI` / `OpenWG Gameface`, packages standalone `.wotmod` files, `*_with_menu.zip` bundles, the all-in-one pack, and `WoT_AntiSpy.zip`, and publishes a GitHub Release.
 
 ### Safety & Documentation
 

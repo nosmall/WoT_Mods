@@ -46,6 +46,7 @@ type Service struct {
 	Ops            *wot.Ops
 	DetectFn       func() []core.DetectedInstall
 	SystemLocaleFn func() string
+	BeforeRelaunch func()
 
 	lastSource    string
 	lastError     string
@@ -106,6 +107,19 @@ func (s *Service) detect() []core.DetectedInstall {
 		return []core.DetectedInstall{}
 	}
 	return found
+}
+
+// CheckGameRunning performs a fast local check for WorldOfTanks.exe without network I/O.
+func (s *Service) CheckGameRunning() bool {
+	s.mu.Lock()
+	wotDir := strings.TrimSpace(s.Store.Config.WoTDir)
+	isRunningFn := s.Ops.IsRunningFn
+	s.mu.Unlock()
+	if isRunningFn == nil {
+		return false
+	}
+	running, _, err := isRunningFn(wotDir)
+	return err == nil && running
 }
 
 // Refresh builds a complete AppSnapshot, optionally fetching manifest.json from GitHub.
@@ -528,6 +542,9 @@ func (s *Service) SelfUpdate(ctx context.Context) ActionResult {
 	if err := selfupdate.ApplyUpdate(ctx, s.Client, s.ExePath, *manifest.Manager); err != nil {
 		s.lastError = err.Error()
 		return ActionResult{OK: false, Error: err.Error()}
+	}
+	if s.BeforeRelaunch != nil {
+		s.BeforeRelaunch()
 	}
 	if err := selfupdate.RelaunchNewBinary(s.ExePath); err != nil {
 		return ActionResult{OK: false, Error: fmt.Sprintf("update applied but restart failed: %v", err)}

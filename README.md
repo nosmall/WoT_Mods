@@ -39,6 +39,10 @@ Hotové balíčky najdeš na stránce **[Latest Release](https://github.com/nosm
 
 > Poznámka: Rozšíření ve složce `extras/` **nejsou** `.wotmod` balíčky a spouštějí se samostatně mimo hru (u `WoT_AntiSpy` na vlastní rozhodnutí s právy správce).
 
+<p align="center">
+  <img src="extras/wot_mods_manager/assets/preview.png" alt="Nosmall WoT Mods Manager" width="460">
+</p>
+
 ### Struktura repozitáře
 
 ```text
@@ -146,6 +150,10 @@ Prebuilt packages are published on the **[Latest Release](https://github.com/nos
 | **WoT_AntiSpy** (`extras/wot_antispy`) | Optional Windows PowerShell utility to limit Wargaming telemetry (manages `hosts`, Windows Firewall rules for WGC/CEF, and optional autostart; includes clean uninstall and rollback backups). | [Overview](extras/wot_antispy/README.md) · [Guide](extras/wot_antispy/src/README.md) |
 
 > Note: Tools under `extras/` are **not** `.wotmod` packages and run standalone outside the game (`WoT_AntiSpy` requires Administrator rights and is strictly optional).
+
+<p align="center">
+  <img src="extras/wot_mods_manager/assets/preview.png" alt="Nosmall WoT Mods Manager" width="460">
+</p>
 
 ### Repository Layout
 

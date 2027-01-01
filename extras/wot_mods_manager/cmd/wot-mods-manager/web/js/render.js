@@ -74,7 +74,31 @@ function renderModCard(mod, snap) {
   info.appendChild(titleRow);
 
   const desc = state.lang === "cs" ? (mod.summary_cs || mod.summary_en) : (mod.summary_en || mod.summary_cs);
-  if (desc) info.appendChild(node("div", "mod-desc", desc));
+  if (desc) {
+    const descEl = node("div", "mod-desc mod-desc-clamp", desc);
+    if (state.expandedMods.has(mod.id)) descEl.classList.add("expanded");
+    descEl.setAttribute("role", "button");
+    descEl.tabIndex = 0;
+    descEl.title = t("toggle_desc");
+    const toggle = () => {
+      if (state.expandedMods.has(mod.id)) {
+        state.expandedMods.delete(mod.id);
+        descEl.classList.remove("expanded");
+      } else {
+        state.expandedMods.add(mod.id);
+        descEl.classList.add("expanded");
+      }
+      scheduleWindowResize();
+    };
+    descEl.addEventListener("click", toggle);
+    descEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+    info.appendChild(descEl);
+  }
 
   const meta = node("div", "mod-meta tabular");
   if (mod.installed_version) meta.appendChild(node("span", "", t("installed_ver", { v: mod.installed_version })));
@@ -94,18 +118,13 @@ function renderModCard(mod, snap) {
   const actions = node("div", "mod-actions");
   const blocked = !snap.wot_dir_valid || snap.game_running || state.busy;
 
-  if (mod.can_install) {
+  if (mod.can_install && mod.status !== "up_to_date") {
     let label = t("install");
-    let btnClass = "btn btn-sm btn-accent";
     if (mod.status === "update_available") label = t("update");
     else if (mod.status === "duplicate") label = t("fix_dup");
-    else if (mod.status === "up_to_date") {
-      label = t("status_up_to_date");
-      btnClass = "btn btn-sm btn-secondary";
-    }
-    const installBtn = node("button", btnClass, label);
+    const installBtn = node("button", "btn btn-sm btn-accent", label);
     installBtn.type = "button";
-    installBtn.disabled = blocked || mod.status === "up_to_date";
+    installBtn.disabled = blocked;
     installBtn.addEventListener("click", () => triggerInstallMod(mod));
     actions.appendChild(installBtn);
   }

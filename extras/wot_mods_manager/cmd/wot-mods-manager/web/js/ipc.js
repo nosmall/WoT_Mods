@@ -41,6 +41,17 @@ async function refreshAll(fetchOnline, manual) {
   }
 }
 
+async function pollGameState() {
+  if (state.busy || !state.snap || document.hidden || typeof window.guiGameStateReq !== "function") return;
+  try {
+    const res = await callGo("guiGameStateReq");
+    if (res && typeof res.game_running === "boolean" && res.game_running !== state.snap.game_running) {
+      state.snap.game_running = res.game_running;
+      renderSnapshot(state.snap);
+    }
+  } catch (_) {}
+}
+
 async function execAction(busyLabel, fn, opts) {
   closeModal();
   setBusy(true, busyLabel);

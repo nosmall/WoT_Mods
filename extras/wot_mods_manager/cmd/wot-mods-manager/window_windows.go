@@ -48,6 +48,7 @@ const (
 	bifNoNewFolderButton    = 0x0200
 	coinitApartmentThreaded = 0x2
 	swShowNormal            = 1
+	swRestore               = 9
 )
 
 var (
@@ -59,6 +60,10 @@ var (
 	procMessageBoxW           = user32.NewProc("MessageBoxW")
 	procLoadIconW             = user32.NewProc("LoadIconW")
 	procSendMessageW          = user32.NewProc("SendMessageW")
+	procGetWindowTextW        = user32.NewProc("GetWindowTextW")
+	procIsWindowVisible       = user32.NewProc("IsWindowVisible")
+	procShowWindow            = user32.NewProc("ShowWindow")
+	procSetForegroundWindow   = user32.NewProc("SetForegroundWindow")
 	procGetDpiForWindow       = user32.NewProc("GetDpiForWindow")
 	procGetWindowRect         = user32.NewProc("GetWindowRect")
 	procGetClientRect         = user32.NewProc("GetClientRect")
@@ -75,6 +80,24 @@ var (
 	procCoInitializeEx        = ole32.NewProc("CoInitializeEx")
 	procCoUninitialize        = ole32.NewProc("CoUninitialize")
 	procCoTaskMemFree         = ole32.NewProc("CoTaskMemFree")
+
+	focusTargetHWND uintptr
+	focusCallback   = syscall.NewCallback(func(hwnd uintptr, _ uintptr) uintptr {
+		if vis, _, _ := procIsWindowVisible.Call(hwnd); vis == 0 {
+			return 1
+		}
+		var buf [256]uint16
+		n, _, _ := procGetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+		if n == 0 {
+			return 1
+		}
+		title := syscall.UTF16ToString(buf[:n])
+		if strings.HasPrefix(title, appTitle) {
+			focusTargetHWND = hwnd
+			return 0
+		}
+		return 1
+	})
 )
 
 type winRect struct {
@@ -250,6 +273,18 @@ func showFatalBox(title, msg string) {
 		return
 	}
 	_, _, _ = procMessageBoxW.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), mbIconError)
+}
+
+// FocusExistingWindow restores and focuses an already-running Manager window.
+func FocusExistingWindow() bool {
+	focusTargetHWND = 0
+	_ = windows.EnumWindows(focusCallback, nil)
+	if focusTargetHWND == 0 {
+		return false
+	}
+	_, _, _ = procShowWindow.Call(focusTargetHWND, swRestore)
+	_, _, _ = procSetForegroundWindow.Call(focusTargetHWND)
+	return true
 }
 
 // DetectWindowsLocale returns "cs" for Czech/Slovak locales and "en" otherwise.

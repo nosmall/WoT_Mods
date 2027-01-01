@@ -2,6 +2,10 @@
 
 [Česky](#česky) | [English](#english)
 
+<p align="center">
+  <img src="assets/preview.png" alt="Nosmall WoT Mods Manager" width="480">
+</p>
+
 ---
 
 ## Česky

@@ -62,13 +62,17 @@ def sync_manager_winres_version(version):
         return
     data = json.loads(winres_path.read_text(encoding='utf-8'))
     ver_block = data.get('RT_VERSION', {}).get('#1', {}).get('0000', {})
+    manifest_block = data.get('RT_MANIFEST', {}).get('#1', {}).get('0409', {})
+    ver4 = f'{version}.0'
     if ver_block:
-        ver4 = f'{version}.0'
         ver_block.setdefault('fixed', {})['file_version'] = ver4
         ver_block.setdefault('fixed', {})['product_version'] = ver4
         info = ver_block.setdefault('info', {}).setdefault('0409', {})
         info['FileVersion'] = version
         info['ProductVersion'] = version
+    if manifest_block:
+        manifest_block.setdefault('identity', {})['version'] = ver4
+    if ver_block or manifest_block:
         winres_path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
     if shutil.which('go-winres'):
         res = subprocess.run(
@@ -97,12 +101,15 @@ def check_manager_winres_sync(expected_version):
     ver_block = data.get('RT_VERSION', {}).get('#1', {}).get('0000', {})
     fixed = ver_block.get('fixed', {})
     info = ver_block.get('info', {}).get('0409', {})
+    manifest_ver = data.get('RT_MANIFEST', {}).get('#1', {}).get('0409', {}).get('identity', {}).get('version')
     expected4 = f'{expected_version}.0'
     mismatches = []
     if fixed.get('file_version') != expected4 or fixed.get('product_version') != expected4:
         mismatches.append(f"fixed=({fixed.get('file_version')}, {fixed.get('product_version')})")
     if info.get('FileVersion') != expected_version or info.get('ProductVersion') != expected_version:
         mismatches.append(f"info=({info.get('FileVersion')}, {info.get('ProductVersion')})")
+    if manifest_ver is not None and manifest_ver != expected4:
+        mismatches.append(f"manifest={manifest_ver}")
     if mismatches:
         return [
             f"[manager] winres.json out of sync with manager_meta.json ({expected_version}): "

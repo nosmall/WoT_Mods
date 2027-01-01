@@ -14,6 +14,7 @@ import (
 
 	"github.com/jchv/go-webview2"
 
+	"wot-mods-manager/internal/instance"
 	"wot-mods-manager/internal/selfupdate"
 	"wot-mods-manager/internal/storage"
 )
@@ -107,6 +108,12 @@ func bindHandlers(w webview2.WebView, d *uiDispatcher, ctx context.Context, svc 
 	_ = w.Bind("guiRefreshReq", func(reqID int, fetchOnline bool) {
 		d.ResolveAsync(reqID, func() any {
 			return svc.Refresh(ctx, fetchOnline)
+		})
+	})
+
+	_ = w.Bind("guiGameStateReq", func(reqID int) {
+		d.ResolveAsync(reqID, func() any {
+			return map[string]bool{"game_running": svc.CheckGameRunning()}
 		})
 	})
 
@@ -264,6 +271,22 @@ func bindHandlers(w webview2.WebView, d *uiDispatcher, ctx context.Context, svc 
 func main() {
 	bootStart := time.Now()
 	exePath, _ := os.Executable()
+
+	// When relaunching after a self-update, .old briefly exists while the previous
+	// process finishes exiting; wait up to 3 s for the single-instance lock.
+	waitLock := time.Duration(0)
+	if exePath != "" {
+		if _, err := os.Stat(exePath + ".old"); err == nil {
+			waitLock = 3 * time.Second
+		}
+	}
+	releaseLock, lockErr := instance.Acquire(waitLock)
+	if lockErr != nil {
+		FocusExistingWindow()
+		os.Exit(0)
+	}
+	defer releaseLock()
+
 	if exePath != "" {
 		selfupdate.CleanupOldBinary(exePath)
 	}
@@ -304,6 +327,7 @@ func main() {
 	applyWindowTheme(w.Window())
 
 	svc := NewService(exePath, guiVersion, guiBuildCommit, guiBuildDate, store)
+	svc.BeforeRelaunch = releaseLock
 	queryCtx, cancel := context.WithCancel(context.Background())
 	dispatcher := &uiDispatcher{w: w}
 	bindHandlers(w, dispatcher, queryCtx, svc, bootStart)

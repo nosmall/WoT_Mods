@@ -47,6 +47,12 @@ function wireEvents() {
       refreshAll(true, true);
     }
   });
+
+  window.addEventListener("focus", pollGameState);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pollGameState();
+  });
+  setInterval(pollGameState, 4000);
 }
 
 async function boot() {

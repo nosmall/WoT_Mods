@@ -2,6 +2,7 @@ const state = {
   lang: "cs",
   busy: false,
   snap: null,
+  expandedMods: new Set(),
   lastToastTimer: null,
   resizeTimer: null
 };
@@ -90,7 +91,7 @@ function scheduleWindowResize() {
   state.resizeTimer = setTimeout(() => {
     if (typeof window.guiResizeReq !== "function") return;
     const modCount = state.snap && state.snap.mods ? state.snap.mods.length : 2;
-    const desired = 360 + Math.min(modCount, 5) * 84 + (el.updateBanner.classList.contains("hidden") ? 0 : 48) + (el.menuCard.classList.contains("hidden") ? 0 : 62);
+    const desired = 345 + Math.min(modCount, 5) * 78 + (el.updateBanner.classList.contains("hidden") ? 0 : 48) + (el.menuCard.classList.contains("hidden") ? 0 : 62);
     window.guiResizeReq(Math.max(460, Math.min(desired, 820)));
   }, 80);
 }

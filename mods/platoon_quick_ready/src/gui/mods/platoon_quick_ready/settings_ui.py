@@ -35,7 +35,7 @@ def config_to_msa_settings(config):
         'auto__after_battle': bool(auto.get('after_battle', True)),
         'auto__on_lobby_enter': bool(auto.get('on_lobby_enter', False)),
         'auto__only_when_not_ready': bool(auto.get('only_when_not_ready', True)),
-        'auto__only_when_commander': bool(auto.get('only_when_commander', False)),
+        'auto__only_when_commander': bool(auto.get('only_when_commander', True)),
         'auto__delay_ms': int(round(float(auto.get('delay_seconds', 0.8)) * 1000.0)),
         'auto__retry_ms': int(round(float(auto.get('retry_delay_seconds', 0.5)) * 1000.0)),
         'auto__max_retries': int(auto.get('max_retries', 6)),
@@ -44,6 +44,8 @@ def config_to_msa_settings(config):
         'hk__only_set_ready': bool(hk.get('only_set_ready', False)),
         'hk__skip_ammo_check': bool(hk.get('skip_ammo_check', False)),
         'smart__enabled': bool(smart.get('enabled', False)),
+        'smart__one_click_battle': bool(smart.get('one_click_battle', False)),
+        'smart__require_all_ready': bool(smart.get('require_all_ready', False)),
         'smart__skip_ammo_check': bool(smart.get('skip_ammo_check', False)),
     }
 
@@ -97,10 +99,14 @@ def apply_msa_settings_to_config(current_config, msa_settings):
     candidate['hotkey'] = hk
 
     smart = dict(candidate['smart_battle_button'])
-    if isinstance(msa_settings.get('smart__enabled'), bool):
-        smart['enabled'] = msa_settings['smart__enabled']
-    if isinstance(msa_settings.get('smart__skip_ammo_check'), bool):
-        smart['skip_ammo_check'] = msa_settings['smart__skip_ammo_check']
+    for flat_key, cfg_key in (
+        ('smart__enabled', 'enabled'),
+        ('smart__one_click_battle', 'one_click_battle'),
+        ('smart__require_all_ready', 'require_all_ready'),
+        ('smart__skip_ammo_check', 'skip_ammo_check'),
+    ):
+        if isinstance(msa_settings.get(flat_key), bool):
+            smart[cfg_key] = msa_settings[flat_key]
     candidate['smart_battle_button'] = smart
 
     return merge_and_validate_config(candidate)
@@ -219,6 +225,18 @@ def _build_template(templates, config, lang):
             'smart__enabled',
             flat['smart__enabled'],
             tooltip=_fmt_tooltip(tr(lang, 'ui.smart_enabled'), tr(lang, 'tip.smart_enabled')),
+        ),
+        templates.createCheckbox(
+            tr(lang, 'ui.smart_one_click'),
+            'smart__one_click_battle',
+            flat['smart__one_click_battle'],
+            tooltip=_fmt_tooltip(tr(lang, 'ui.smart_one_click'), tr(lang, 'tip.smart_one_click')),
+        ),
+        templates.createCheckbox(
+            tr(lang, 'ui.smart_require_all'),
+            'smart__require_all_ready',
+            flat['smart__require_all_ready'],
+            tooltip=_fmt_tooltip(tr(lang, 'ui.smart_require_all'), tr(lang, 'tip.smart_require_all')),
         ),
         templates.createCheckbox(
             tr(lang, 'ui.smart_skip_ammo'),

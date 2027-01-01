@@ -13,6 +13,16 @@ from PlayerEvents import g_playerEvents
 from skeletons.gui.game_control import IPlatoonController
 from skeletons.gui.shared.utils import IHangarSpace
 
+try:
+    from gui.Scaleform.lobby_entry import getLobbyStateMachine
+except Exception:
+    getLobbyStateMachine = None
+
+try:
+    from gui.lobby_state_machine.states import LobbyStateFlags
+except Exception:
+    LobbyStateFlags = None
+
 from . import LEGACY_CONFIG_PATH, MOD_VERSION, safe_log
 from .config_io import load_config, resolve_config_path, write_config
 from .core import (
@@ -21,7 +31,7 @@ from .core import (
     should_match_hotkey,
     should_toggle_ready,
 )
-from .hooks import RuntimeHooks
+from .hooks import RuntimeHooks, fire_fight_button_update
 from .i18n import resolve_language
 from .settings_ui import OptionalModsSettingsAdapter
 
@@ -48,11 +58,13 @@ class PlatoonQuickReadyController(object):
         self._hotkey_code = self._resolve_key_code(self._hotkey)
         self._platoon_ctrl = None
         self._hangar_space = None
+        self._lang = 'en'
         self._hooks = RuntimeHooks(
             get_config=lambda: self._config,
             toggle_ready_fn=self._toggle_ready_async,
             logger=_log,
             debug_logger=self._debug,
+            get_lang=lambda: self._lang,
         )
         self._settings_ui = OptionalModsSettingsAdapter(
             logger=_log,
@@ -63,6 +75,8 @@ class PlatoonQuickReadyController(object):
         self._pending_reason = None
         self._pending_callback_id = None
         self._retries_left = 0
+        self._lobby_enter_handled = False
+        self._lsm_ref = None
 
     def _debug(self, message):
         if self._config.get('debug_log'):
@@ -97,10 +111,10 @@ class PlatoonQuickReadyController(object):
     def start(self):
         if self._started:
             return
-        lang = resolve_language()
+        self._lang = resolve_language()
         self._settings_ui.register(
             self._config,
-            lang,
+            self._lang,
             on_config_updated=self._on_settings_updated,
             get_config=lambda: self._config,
         )
@@ -156,24 +170,87 @@ class PlatoonQuickReadyController(object):
         self._config = new_config
         self._hotkey = parse_hotkey_combo(self._config['hotkey']['combo'])
         self._hotkey_code = self._resolve_key_code(self._hotkey)
+        self._settings_ui.sync_from_config(self._config)
         if not self._config.get('enabled'):
             self._cancel_pending()
+            self._hooks.cancel_pending()
+            fire_fight_button_update()
             _log('Disabled via settings UI')
             return
         if self._started and not self._hooks_attached:
             self._attach_runtime_hooks()
+        fire_fight_button_update()
         _log(
-            'Settings updated (auto_open=%s, smart_btn=%s, hotkey=%s)'
+            'Settings updated (auto_open=%s, smart_btn=%s, one_click=%s, req_all=%s, hotkey=%s)'
             % (
                 self._config['auto_open_window']['enabled'],
                 self._config['smart_battle_button']['enabled'],
+                self._config['smart_battle_button'].get('one_click_battle', False),
+                self._config['smart_battle_button'].get('require_all_ready', False),
                 self._config['hotkey']['combo']
                 if self._config['hotkey']['enabled']
                 else 'disabled',
             )
         )
 
+    def _has_lsm_flag(self, flag):
+        if getLobbyStateMachine is None or flag is None:
+            return False
+        try:
+            lsm = getLobbyStateMachine()
+            if lsm is None:
+                return False
+            for state in lsm.getNonEmptyEnteredStates(onlyLeaves=False):
+                if state.getFlags() & flag:
+                    return True
+        except Exception:
+            pass
+        return False
+
+    def _is_in_post_battle_results(self):
+        flag = getattr(LobbyStateFlags, 'POST_BATTLE_RESULTS', None) if LobbyStateFlags is not None else None
+        return self._has_lsm_flag(flag)
+
+    def _is_in_hangar_view(self):
+        flag = getattr(LobbyStateFlags, 'HANGAR', None) if LobbyStateFlags is not None else None
+        return self._has_lsm_flag(flag)
+
+    def _attach_lsm_listener(self):
+        if self._lsm_ref is not None or getLobbyStateMachine is None:
+            return
+        try:
+            lsm = getLobbyStateMachine()
+            if lsm is not None and hasattr(lsm, 'onVisibleRouteChanged'):
+                lsm.onVisibleRouteChanged += self._on_visible_route_changed
+                self._lsm_ref = lsm
+        except Exception:
+            self._lsm_ref = None
+
+    def _detach_lsm_listener(self):
+        if self._lsm_ref is None:
+            return
+        try:
+            self._lsm_ref.onVisibleRouteChanged -= self._on_visible_route_changed
+        except Exception:
+            pass
+        self._lsm_ref = None
+
+    def _on_visible_route_changed(self, _route_info):
+        if self._pending_reason is None:
+            self._detach_lsm_listener()
+            return
+        if not self._is_in_post_battle_results() and self._is_in_hangar_view():
+            self._detach_lsm_listener()
+            if self._pending_callback_id is not None:
+                try:
+                    BigWorld.cancelCallback(self._pending_callback_id)
+                except Exception:
+                    pass
+            self._debug('Returned to hangar from post-battle results; re-checking auto-open')
+            self._pending_callback_id = BigWorld.callback(0.25, self._attempt_auto_open)
+
     def _cancel_pending(self):
+        self._detach_lsm_listener()
         if self._pending_callback_id is not None:
             try:
                 BigWorld.cancelCallback(self._pending_callback_id)
@@ -187,10 +264,13 @@ class PlatoonQuickReadyController(object):
 
     def _on_account_become_non_player(self):
         self._cancel_pending()
+        self._hooks.cancel_pending()
 
     def _on_disconnected(self):
         self._pending_reason = None
+        self._lobby_enter_handled = False
         self._cancel_pending()
+        self._hooks.cancel_pending()
 
     def _on_hangar_space_create(self):
         if not self._config.get('enabled'):
@@ -200,8 +280,9 @@ class PlatoonQuickReadyController(object):
             return
 
         reason = self._pending_reason
-        if reason is None and auto_cfg.get('on_lobby_enter'):
+        if reason is None and auto_cfg.get('on_lobby_enter') and not self._lobby_enter_handled:
             reason = 'lobby_enter'
+            self._lobby_enter_handled = True
         if reason is None:
             return
 
@@ -237,7 +318,6 @@ class PlatoonQuickReadyController(object):
                 )
                 return
 
-            self._pending_reason = None
             in_queue = bool(self._platoon_ctrl.isInQueue())
             in_search = bool(self._platoon_ctrl.isInSearch())
             ui_shown = bool(self._platoon_ctrl.isAnyPlatoonUIShown())
@@ -248,6 +328,35 @@ class PlatoonQuickReadyController(object):
                 and hasattr(prb_entity, 'isCommander')
                 and prb_entity.isCommander()
             )
+            occupied_slots = 2
+            if prb_entity is not None and hasattr(prb_entity, 'getStats'):
+                stats = prb_entity.getStats()
+                if stats is not None:
+                    occupied_slots = int(getattr(stats, 'occupiedSlotsCount', 0))
+            in_post_battle = self._is_in_post_battle_results()
+
+            if in_post_battle and should_auto_open(
+                config=self._config,
+                reason=reason,
+                in_platoon=in_platoon,
+                in_queue=in_queue,
+                in_search=in_search,
+                ui_already_shown=ui_shown,
+                has_player_info=(player_info is not None),
+                is_ready=is_ready,
+                is_commander=is_commander,
+                occupied_slots=occupied_slots,
+                in_post_battle=False,
+            ):
+                self._attach_lsm_listener()
+                self._debug(
+                    'Postponing auto-open while PostBattleResults is visible (reason=%s)'
+                    % reason
+                )
+                return
+
+            self._pending_reason = None
+            self._detach_lsm_listener()
 
             if should_auto_open(
                 config=self._config,
@@ -259,16 +368,19 @@ class PlatoonQuickReadyController(object):
                 has_player_info=(player_info is not None),
                 is_ready=is_ready,
                 is_commander=is_commander,
+                occupied_slots=occupied_slots,
+                in_post_battle=in_post_battle,
             ):
                 _log('Auto-opening platoon window (reason=%s)' % reason)
                 self._platoon_ctrl.evaluateVisibility(toggleUI=False)
             else:
                 self._debug(
-                    'Skipped auto-open (reason=%s, in_platoon=%s, ready=%s, ui_shown=%s)'
-                    % (reason, in_platoon, is_ready, ui_shown)
+                    'Skipped auto-open (reason=%s, in_platoon=%s, slots=%d, commander=%s, ready=%s, ui_shown=%s, post_battle=%s)'
+                    % (reason, in_platoon, occupied_slots, is_commander, is_ready, ui_shown, in_post_battle)
                 )
         except Exception:
             self._pending_reason = None
+            self._detach_lsm_listener()
             _log('Auto-open failed:\n%s' % traceback.format_exc())
 
     def _on_key_down(self, event):
@@ -310,6 +422,7 @@ class PlatoonQuickReadyController(object):
             )
             in_platoon = bool(self._platoon_ctrl.isInPlatoon())
             player_info = self._platoon_ctrl.getPlayerInfo() if in_platoon else None
+            prb_entity = self._platoon_ctrl.getPrbEntity() if in_platoon else None
             in_queue = bool(self._platoon_ctrl.isInQueue())
             in_search = bool(self._platoon_ctrl.isInSearch())
             in_cooldown = (
@@ -318,6 +431,18 @@ class PlatoonQuickReadyController(object):
                 else False
             )
             is_ready = bool(player_info.isReady) if player_info is not None else False
+            in_slot = bool(getattr(player_info, 'isInSlot', True)) if player_info is not None else False
+            vehicle_ready = bool(
+                prb_entity is not None
+                and hasattr(prb_entity, 'isVehiclesReadyToBattle')
+                and prb_entity.isVehiclesReadyToBattle()
+            )
+            in_arena = False
+            if prb_entity is not None and hasattr(prb_entity, 'getFlags'):
+                flags = prb_entity.getFlags()
+                is_arena_fn = getattr(flags, 'isInArena', None)
+                if callable(is_arena_fn):
+                    in_arena = bool(is_arena_fn())
 
             if should_toggle_ready(
                 config=self._config,
@@ -329,19 +454,25 @@ class PlatoonQuickReadyController(object):
                 in_cooldown=in_cooldown,
                 has_player_info=(player_info is not None),
                 is_ready=is_ready,
+                vehicle_ready=vehicle_ready,
+                in_slot=in_slot,
+                in_arena=in_arena,
             ):
                 skip_ammo = bool(self._config['hotkey']['skip_ammo_check'])
                 self._toggle_ready_async(skip_ammo, 'hotkey')
             else:
                 _log(
-                    'Hotkey matched but ignored (hangar=%s, battle=%s, platoon=%s, queue=%s, search=%s, cd=%s, ready=%s)'
+                    'Hotkey matched but ignored (hangar=%s, battle=%s, platoon=%s, slot=%s, arena=%s, queue=%s, search=%s, cd=%s, veh_ready=%s, ready=%s)'
                     % (
                         in_hangar,
                         in_battle,
                         in_platoon,
+                        in_slot,
+                        in_arena,
                         in_queue,
                         in_search,
                         in_cooldown,
+                        vehicle_ready,
                         is_ready,
                     )
                 )
@@ -349,14 +480,27 @@ class PlatoonQuickReadyController(object):
             _log('Hotkey handler failed:\n%s' % traceback.format_exc())
 
     @adisp_process
-    def _toggle_ready_async(self, skip_ammo_check, source):
+    def _toggle_ready_async(self, skip_ammo_check, source, on_done=None):
         if self._platoon_ctrl is None:
+            if callable(on_done):
+                try:
+                    on_done(False)
+                except Exception:
+                    pass
             return
         _log(
             'Toggling platoon ready via %s (skip_ammo_check=%s)'
             % (source, bool(skip_ammo_check))
         )
-        result = yield self._platoon_ctrl.togglePlayerReadyAction(
-            skipAmmocheck=bool(skip_ammo_check)
-        )
-        self._debug('togglePlayerReadyAction (%s) result=%s' % (source, result))
+        result = False
+        try:
+            result = yield self._platoon_ctrl.togglePlayerReadyAction(
+                skipAmmocheck=bool(skip_ammo_check)
+            )
+            self._debug('togglePlayerReadyAction (%s) result=%s' % (source, result))
+        finally:
+            if callable(on_done):
+                try:
+                    on_done(bool(result))
+                except Exception:
+                    pass

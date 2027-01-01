@@ -21,8 +21,8 @@
           "default": false,
           "label_cs": "Podrobné logování (debug_log)",
           "label_en": "Debug logging (debug_log)",
-          "help_cs": "Zapisuje diagnostické údaje do python.log. Běžně nech vypnuté.",
-          "help_en": "Writes diagnostic entries to python.log. Normally keep off."
+          "help_cs": "Zapisuje diagnostické údaje do game.log. Běžně nech vypnuté.",
+          "help_en": "Writes diagnostic entries to game.log. Normally keep off."
         }
       ]
     },
@@ -70,11 +70,11 @@
         {
           "path": ["auto_open_window", "only_when_commander"],
           "type": "bool",
-          "default": false,
+          "default": true,
           "label_cs": "Pouze když jsi velitel čety",
           "label_en": "Only when commander",
-          "help_cs": "Pokud je vypnuto, funguje i jako člen čety.",
-          "help_en": "When off, works for platoon members too."
+          "help_cs": "Výchozí true: otevírá jen veliteli (člen má nativní tlačítko Připraven!).",
+          "help_en": "Default true: opens only for commander (members have native Ready! button)."
         },
         {
           "path": ["auto_open_window", "delay_seconds"],
@@ -173,6 +173,24 @@
           "label_en": "Enable smart header button",
           "help_cs": "Zašedlé BITVA! změní na aktivní Připraven!, pokud jsi v četě.",
           "help_en": "Turns disabled Battle! into active Ready! while unready in a platoon."
+        },
+        {
+          "path": ["smart_battle_button", "one_click_battle"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "1-klik do bitvy (když kolegové čekají)",
+          "label_en": "1-click battle (when members are ready)",
+          "help_cs": "Jako velitel: když už jsou všichni kolegové připraveni, 1 klik dá Připraven a spustí frontu.",
+          "help_en": "As commander: if all other members are ready, 1 click readies you and queues battle."
+        },
+        {
+          "path": ["smart_battle_button", "require_all_ready"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Blokovat BITVA! dokud nejsou všichni připraveni",
+          "label_en": "Lock Battle! until all members ready",
+          "help_cs": "Jako velitel: udrží BITVA! zašedlé s tooltipem, dokud není celá četa připravena.",
+          "help_en": "As commander: keeps Battle! disabled with tooltip until all members are ready."
         },
         {
           "path": ["smart_battle_button", "skip_ammo_check"],

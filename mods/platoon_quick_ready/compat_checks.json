@@ -85,7 +85,8 @@
         "UNIT_RESTRICTION",
         "SET_PLAYER_STATE",
         "NOT_READY_IN_SLOTS",
-        "COMMANDER_VEHICLE_NOT_SELECTED"
+        "COMMANDER_VEHICLE_NOT_SELECTED",
+        "UNIT_NOT_FULL"
       ]
     },
     {
@@ -123,7 +124,10 @@
       "classes": {
         "UnitEntity": {
           "methods": {
-            "isVehiclesReadyToBattle": ["self"]
+            "isVehiclesReadyToBattle": ["self"],
+            "getCooldownTime": ["self", "rqTypeID"],
+            "getStats": ["self", "unitMgrID"],
+            "getPlayers": ["self", "unitMgrID"]
           }
         }
       }
@@ -158,6 +162,50 @@
         }
       },
       "symbols": ["COMMANDER_VEHICLE_NOT_SELECTED"]
+    },
+    {
+      "path": "scripts/client/gui/impl/lobby/page/fight_start.pyc",
+      "severity": "feature",
+      "feature": "Variant A (FightStartPresenter tooltips)",
+      "classes": {
+        "FightStartPresenter": {
+          "methods": {
+            "__createTooltipText": ["self"]
+          }
+        }
+      },
+      "symbols": ["_FightStartPresenter__platoonCtrl", "_FightStartPresenter__createTooltipText"]
+    },
+    {
+      "path": "scripts/client/gui/Scaleform/lobby_entry.pyc",
+      "severity": "feature",
+      "feature": "Variant B (getLobbyStateMachine)",
+      "symbols": ["getLobbyStateMachine"]
+    },
+    {
+      "path": "scripts/client/gui/lobby_state_machine/states.pyc",
+      "severity": "feature",
+      "feature": "Variant B (LobbyStateFlags)",
+      "symbols": ["LobbyStateFlags", "HANGAR", "POST_BATTLE_RESULTS"]
+    },
+    {
+      "path": "scripts/client/gui/lobby_state_machine/lobby_state_machine.pyc",
+      "severity": "feature",
+      "feature": "Variant B (LobbyStateMachine post-battle check)",
+      "classes": {
+        "LobbyStateMachine": {
+          "methods": {
+            "getNonEmptyEnteredStates": ["self", "predicate", "onlyLeaves", "withNavigationDescription"]
+          }
+        }
+      },
+      "symbols": ["onVisibleRouteChanged"]
+    },
+    {
+      "path": "scripts/client/gui/shared/events.pyc",
+      "severity": "feature",
+      "feature": "Variant A (FightButtonEvent refresh)",
+      "symbols": ["FightButtonEvent", "FIGHT_BUTTON_UPDATE"]
     }
   ]
 }

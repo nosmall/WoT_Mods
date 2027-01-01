@@ -44,7 +44,7 @@ DEFAULT_CONFIG = {
             'after_battle': 'Otevřít okno čety po návratu z bitvy do garáže (true/false).',
             'on_lobby_enter': 'Otevřít okno čety i při prvním vstupu do garáže po startu hry (true/false).',
             'only_when_not_ready': 'true = otevírat jen pokud ještě nejsi Připraven; false = vždy.',
-            'only_when_commander': 'true = otevírat jen když jsi velitel čety; false = i jako člen.',
+            'only_when_commander': 'true = výchozí, otevírat jen když jsi velitel čety (člen má nativní horní tlačítko); false = i jako člen.',
             'delay_seconds': 'Zpoždění před prvním pokusem o otevření po načtení garáže (0.0 až 10.0 s).',
             'retry_delay_seconds': 'Interval mezi opakovanými pokusy při synchronizaci čety (0.1 až 5.0 s).',
             'max_retries': 'Maximální počet opakovaných pokusů (0 až 20).',
@@ -71,6 +71,8 @@ DEFAULT_CONFIG = {
                 'velitel rovnou do bitvy, zůstane nativní červené BITVA!.'
             ),
             'enabled': 'Zapnutí Varianty A (výchozí false; true = aktivovat).',
+            'one_click_battle': 'true = pokud jsi velitel a všichni kolegové už jsou připraveni, 1 klik nastaví Připraven a po potvrzení serveru spustí bitvu (výchozí false).',
+            'require_all_ready': 'true = pokud jsi velitel připraven, ale kolega ještě ne, tlačítko BITVA! zůstane zašedlé s tooltipem (výchozí false).',
             'skip_ammo_check': 'false = zachovat kontrolu munice hry; true = přeskočit kontrolu munice.',
         },
     },
@@ -81,7 +83,7 @@ DEFAULT_CONFIG = {
         'after_battle': True,
         'on_lobby_enter': False,
         'only_when_not_ready': True,
-        'only_when_commander': False,
+        'only_when_commander': True,
         'delay_seconds': 0.8,
         'retry_delay_seconds': 0.5,
         'max_retries': 6,
@@ -94,6 +96,8 @@ DEFAULT_CONFIG = {
     },
     'smart_battle_button': {
         'enabled': False,
+        'one_click_battle': False,
+        'require_all_ready': False,
         'skip_ammo_check': False,
     },
 }

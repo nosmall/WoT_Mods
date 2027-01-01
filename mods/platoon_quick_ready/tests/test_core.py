@@ -15,6 +15,12 @@ sys.path.insert(0, os.path.join(SRC_ROOT, 'gui', 'mods'))
 from platoon_quick_ready import DEFAULT_CONFIG, safe_log  # noqa: E402
 from platoon_quick_ready.config_io import load_config, resolve_config_path  # noqa: E402
 from platoon_quick_ready.core import (  # noqa: E402
+    BUTTON_MODE_NATIVE,
+    BUTTON_MODE_ONE_CLICK_BATTLE,
+    BUTTON_MODE_READY_ACTIVE,
+    BUTTON_MODE_READY_COOLDOWN,
+    BUTTON_MODE_WAIT_FOR_MEMBERS,
+    evaluate_battle_button_mode,
     is_not_ready_restriction,
     merge_and_validate_config,
     parse_hotkey_combo,
@@ -32,7 +38,10 @@ class TestConfigValidation(unittest.TestCase):
         self.assertNotIn('bypass_ready_cooldown', DEFAULT_CONFIG)
         self.assertEqual(DEFAULT_CONFIG['hotkey']['combo'], 'ALT+Q')
         self.assertFalse(DEFAULT_CONFIG['hotkey']['only_set_ready'])
+        self.assertTrue(DEFAULT_CONFIG['auto_open_window']['only_when_commander'])
         self.assertFalse(DEFAULT_CONFIG['smart_battle_button']['enabled'])
+        self.assertFalse(DEFAULT_CONFIG['smart_battle_button']['one_click_battle'])
+        self.assertFalse(DEFAULT_CONFIG['smart_battle_button']['require_all_ready'])
 
     def test_clamps_out_of_range_values(self):
         cfg = merge_and_validate_config({
@@ -48,6 +57,8 @@ class TestConfigValidation(unittest.TestCase):
             },
             'smart_battle_button': {
                 'enabled': True,
+                'one_click_battle': True,
+                'require_all_ready': True,
                 'skip_ammo_check': True,
             },
         })
@@ -58,6 +69,8 @@ class TestConfigValidation(unittest.TestCase):
         self.assertEqual(cfg['hotkey']['combo'], 'ctrl+r')
         self.assertTrue(cfg['hotkey']['only_set_ready'])
         self.assertTrue(cfg['smart_battle_button']['enabled'])
+        self.assertTrue(cfg['smart_battle_button']['one_click_battle'])
+        self.assertTrue(cfg['smart_battle_button']['require_all_ready'])
         self.assertTrue(cfg['smart_battle_button']['skip_ammo_check'])
 
     def test_bool_is_not_coerced_to_float_or_int(self):
@@ -147,16 +160,31 @@ class TestDecisionLogic(unittest.TestCase):
         self.assertFalse(
             should_auto_open(cfg, 'lobby_enter', True, False, False, False, True, False, True)
         )
+        # Skip when alone in platoon or while post-battle results are visible
+        self.assertFalse(
+            should_auto_open(
+                cfg, 'after_battle', True, False, False, False, True, False, True, occupied_slots=1
+            )
+        )
+        self.assertFalse(
+            should_auto_open(
+                cfg, 'after_battle', True, False, False, False, True, False, True, in_post_battle=True
+            )
+        )
 
     def test_auto_open_commander_filter(self):
-        cfg = merge_and_validate_config({
-            'auto_open_window': {'only_when_commander': True},
-        })
+        cfg_default = merge_and_validate_config({})
         self.assertFalse(
-            should_auto_open(cfg, 'after_battle', True, False, False, False, True, False, False)
+            should_auto_open(cfg_default, 'after_battle', True, False, False, False, True, False, False)
         )
         self.assertTrue(
-            should_auto_open(cfg, 'after_battle', True, False, False, False, True, False, True)
+            should_auto_open(cfg_default, 'after_battle', True, False, False, False, True, False, True)
+        )
+        cfg_member = merge_and_validate_config({
+            'auto_open_window': {'only_when_commander': False},
+        })
+        self.assertTrue(
+            should_auto_open(cfg_member, 'after_battle', True, False, False, False, True, False, False)
         )
 
     def test_hotkey_toggle_guards(self):
@@ -181,6 +209,27 @@ class TestDecisionLogic(unittest.TestCase):
         only_ready = merge_and_validate_config({'hotkey': {'only_set_ready': True}})
         self.assertFalse(
             should_toggle_ready(only_ready, True, False, True, False, False, False, True, True)
+        )
+        # Setting ready requires valid vehicle, slot, and not in arena; unreadying ignores vehicle_ready
+        self.assertFalse(
+            should_toggle_ready(
+                cfg, True, False, True, False, False, False, True, False, vehicle_ready=False
+            )
+        )
+        self.assertTrue(
+            should_toggle_ready(
+                cfg, True, False, True, False, False, False, True, True, vehicle_ready=False
+            )
+        )
+        self.assertFalse(
+            should_toggle_ready(
+                cfg, True, False, True, False, False, False, True, False, in_slot=False
+            )
+        )
+        self.assertFalse(
+            should_toggle_ready(
+                cfg, True, False, True, False, False, False, True, False, in_arena=True
+            )
         )
 
     def test_smart_battle_button_override(self):
@@ -231,16 +280,85 @@ class TestDecisionLogic(unittest.TestCase):
             )
         )
 
+    def test_evaluate_battle_button_modes(self):
+        cfg_basic = merge_and_validate_config({
+            'smart_battle_button': {'enabled': True},
+        })
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_basic, True, False, False, True, True, True, True, False, True, False, True
+            ),
+            BUTTON_MODE_READY_COOLDOWN,
+        )
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_basic, True, False, False, True, False, True, True, False, True, False, True,
+                all_others_ready=True,
+            ),
+            BUTTON_MODE_READY_ACTIVE,
+        )
+
+        cfg_full = merge_and_validate_config({
+            'smart_battle_button': {
+                'enabled': True,
+                'one_click_battle': True,
+                'require_all_ready': True,
+            },
+        })
+        # Commander not ready, all others ready -> one-click battle
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_full, True, False, False, True, False, True, True, False, True, False, True,
+                is_unit_not_full=False, occupied_slots=2, all_others_ready=True, any_other_in_arena=False,
+            ),
+            BUTTON_MODE_ONE_CLICK_BATTLE,
+        )
+        # UNIT_NOT_FULL blocks one-click battle -> ready_active only
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_full, True, False, False, True, False, True, True, False, True, False, True,
+                is_unit_not_full=True, occupied_slots=2, all_others_ready=True, any_other_in_arena=False,
+            ),
+            BUTTON_MODE_READY_ACTIVE,
+        )
+        # Other member still in arena blocks one-click battle
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_full, True, False, False, True, False, True, True, False, True, False, True,
+                is_unit_not_full=False, occupied_slots=2, all_others_ready=True, any_other_in_arena=True,
+            ),
+            BUTTON_MODE_READY_ACTIVE,
+        )
+        # Commander already ready while member not ready -> wait_for_members
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_full, True, False, False, True, False, True, True, True, True, True, False,
+                occupied_slots=2, all_others_ready=False, any_other_in_arena=False,
+            ),
+            BUTTON_MODE_WAIT_FOR_MEMBERS,
+        )
+        # Commander ready and all members ready -> native Battle!
+        self.assertEqual(
+            evaluate_battle_button_mode(
+                cfg_full, True, False, False, True, False, True, True, True, True, True, False,
+                occupied_slots=2, all_others_ready=True, any_other_in_arena=False,
+            ),
+            BUTTON_MODE_NATIVE,
+        )
+
     def test_is_not_ready_restriction(self):
         # NOT_READY_IN_SLOTS (1) applies to both commander and member
-        self.assertTrue(is_not_ready_restriction(1, True, 1, 33))
-        self.assertTrue(is_not_ready_restriction(1, False, 1, 33))
+        self.assertTrue(is_not_ready_restriction(1, True, 1, 33, 43))
+        self.assertTrue(is_not_ready_restriction(1, False, 1, 33, 43))
+        # UNIT_NOT_FULL (43) applies to both commander and member
+        self.assertTrue(is_not_ready_restriction(43, True, 1, 33, 43))
+        self.assertTrue(is_not_ready_restriction(43, False, 1, 33, 43))
         # COMMANDER_VEHICLE_NOT_SELECTED (33) applies only to commander
-        self.assertTrue(is_not_ready_restriction(33, True, 1, 33))
-        self.assertFalse(is_not_ready_restriction(33, False, 1, 33))
+        self.assertTrue(is_not_ready_restriction(33, True, 1, 33, 43))
+        self.assertFalse(is_not_ready_restriction(33, False, 1, 33, 43))
         # Other restriction codes never match
-        self.assertFalse(is_not_ready_restriction(2, True, 1, 33))
-        self.assertFalse(is_not_ready_restriction(None, True, 1, 33))
+        self.assertFalse(is_not_ready_restriction(2, True, 1, 33, 43))
+        self.assertFalse(is_not_ready_restriction(None, True, 1, 33, 43))
 
 
 class TestConfigIO(unittest.TestCase):

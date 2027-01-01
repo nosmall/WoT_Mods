@@ -21,6 +21,12 @@ _MODIFIER_ALIASES = {
     'SHIFT': 'shift',
 }
 
+BUTTON_MODE_NATIVE = 'native'
+BUTTON_MODE_READY_ACTIVE = 'ready_active'
+BUTTON_MODE_READY_COOLDOWN = 'ready_cooldown'
+BUTTON_MODE_ONE_CLICK_BATTLE = 'one_click_battle'
+BUTTON_MODE_WAIT_FOR_MEMBERS = 'wait_for_members'
+
 
 def _to_bool(value, fallback):
     if isinstance(value, bool):
@@ -124,6 +130,12 @@ def merge_and_validate_config(raw_data):
     if isinstance(raw_smart, dict):
         smart = cfg['smart_battle_button']
         smart['enabled'] = _to_bool(raw_smart.get('enabled'), smart['enabled'])
+        smart['one_click_battle'] = _to_bool(
+            raw_smart.get('one_click_battle'), smart['one_click_battle']
+        )
+        smart['require_all_ready'] = _to_bool(
+            raw_smart.get('require_all_ready'), smart['require_all_ready']
+        )
         smart['skip_ammo_check'] = _to_bool(
             raw_smart.get('skip_ammo_check'), smart['skip_ammo_check']
         )
@@ -202,6 +214,8 @@ def should_auto_open(
     has_player_info,
     is_ready,
     is_commander,
+    occupied_slots=2,
+    in_post_battle=False,
 ):
     """Decide whether platoon window should be opened automatically."""
     if not config.get('enabled'):
@@ -216,6 +230,10 @@ def should_auto_open(
     if reason not in ('after_battle', 'lobby_enter'):
         return False
     if not in_platoon or not has_player_info:
+        return False
+    if occupied_slots <= 1:
+        return False
+    if in_post_battle:
         return False
     if in_queue or in_search or ui_already_shown:
         return False
@@ -236,6 +254,9 @@ def should_toggle_ready(
     in_cooldown,
     has_player_info,
     is_ready,
+    vehicle_ready=True,
+    in_slot=True,
+    in_arena=False,
 ):
     """Decide whether hotkey press should invoke togglePlayerReadyAction."""
     if not config.get('enabled'):
@@ -247,22 +268,88 @@ def should_toggle_ready(
         return False
     if not in_platoon or not has_player_info:
         return False
+    if not in_slot or in_arena:
+        return False
     if in_queue or in_search or in_cooldown:
         return False
     if hk.get('only_set_ready') and is_ready:
+        return False
+    if not is_ready and not vehicle_ready:
         return False
     return True
 
 
 def is_not_ready_restriction(
-    restriction, is_creator, not_ready_code, commander_not_selected_code
+    restriction,
+    is_creator,
+    not_ready_code,
+    commander_not_selected_code,
+    unit_not_full_code=None,
 ):
-    """Return True when unit validation restriction is due to player unreadiness."""
+    """Return True when unit validation restriction allows setting Ready."""
     if restriction == not_ready_code:
+        return True
+    if unit_not_full_code is not None and restriction == unit_not_full_code:
         return True
     if is_creator and restriction == commander_not_selected_code:
         return True
     return False
+
+
+def evaluate_battle_button_mode(
+    config,
+    in_platoon,
+    in_queue,
+    in_search,
+    presenter_enabled,
+    in_cooldown,
+    has_player_info,
+    is_creator,
+    is_ready,
+    vehicle_ready,
+    validation_is_valid,
+    restriction_matches_not_ready,
+    is_unit_not_full=False,
+    occupied_slots=2,
+    all_others_ready=False,
+    any_other_in_arena=False,
+):
+    """Determine effective header Battle/Ready button mode for Variant A."""
+    if not config.get('enabled'):
+        return BUTTON_MODE_NATIVE
+    smart = config.get('smart_battle_button', {})
+    if not smart.get('enabled'):
+        return BUTTON_MODE_NATIVE
+    if not in_platoon or not has_player_info:
+        return BUTTON_MODE_NATIVE
+    if in_queue or in_search or not presenter_enabled:
+        return BUTTON_MODE_NATIVE
+
+    if is_ready:
+        if (
+            smart.get('require_all_ready')
+            and is_creator
+            and occupied_slots > 1
+            and validation_is_valid
+            and (not all_others_ready or any_other_in_arena)
+        ):
+            return BUTTON_MODE_WAIT_FOR_MEMBERS
+        return BUTTON_MODE_NATIVE
+
+    if not vehicle_ready or validation_is_valid or not restriction_matches_not_ready:
+        return BUTTON_MODE_NATIVE
+    if in_cooldown:
+        return BUTTON_MODE_READY_COOLDOWN
+    if (
+        smart.get('one_click_battle')
+        and is_creator
+        and not is_unit_not_full
+        and occupied_slots > 1
+        and all_others_ready
+        and not any_other_in_arena
+    ):
+        return BUTTON_MODE_ONE_CLICK_BATTLE
+    return BUTTON_MODE_READY_ACTIVE
 
 
 def should_override_battle_button(
@@ -277,24 +364,29 @@ def should_override_battle_button(
     vehicle_ready,
     validation_is_valid,
     restriction_matches_not_ready,
+    is_creator=False,
+    is_unit_not_full=False,
+    occupied_slots=2,
+    all_others_ready=False,
+    any_other_in_arena=False,
 ):
-    """Return True when header Battle button should become an active Ready button.
-
-    Leaves the native red Battle button untouched whenever validation passes
-    (e.g., commander ready to enter queue directly) or when the player's own
-    vehicle is invalid or another restriction applies.
-    """
-    if not config.get('enabled'):
-        return False
-    smart = config.get('smart_battle_button', {})
-    if not smart.get('enabled'):
-        return False
-    if not in_platoon or not has_player_info:
-        return False
-    if in_queue or in_search or not presenter_enabled or in_cooldown:
-        return False
-    if is_ready or not vehicle_ready:
-        return False
-    if validation_is_valid or not restriction_matches_not_ready:
-        return False
-    return True
+    """Return True when header Battle button click should trigger Ready."""
+    mode = evaluate_battle_button_mode(
+        config=config,
+        in_platoon=in_platoon,
+        in_queue=in_queue,
+        in_search=in_search,
+        presenter_enabled=presenter_enabled,
+        in_cooldown=in_cooldown,
+        has_player_info=has_player_info,
+        is_creator=is_creator,
+        is_ready=is_ready,
+        vehicle_ready=vehicle_ready,
+        validation_is_valid=validation_is_valid,
+        restriction_matches_not_ready=restriction_matches_not_ready,
+        is_unit_not_full=is_unit_not_full,
+        occupied_slots=occupied_slots,
+        all_others_ready=all_others_ready,
+        any_other_in_arena=any_other_in_arena,
+    )
+    return mode in (BUTTON_MODE_READY_ACTIVE, BUTTON_MODE_ONE_CLICK_BATTLE)

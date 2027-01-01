@@ -107,18 +107,25 @@ class TestPlatoonSettingsUI(unittest.TestCase):
             'smart_battle_button': {'enabled': True},
         })
         flat = config_to_msa_settings(cfg)
+        self.assertTrue(flat['auto__only_when_commander'])
         self.assertEqual(flat['auto__delay_ms'], 1200)
         self.assertEqual(flat['auto__retry_ms'], 700)
         self.assertEqual(flat['auto__max_retries'], 4)
         self.assertEqual(flat['hk__combo'], u'ALT+Q')
         self.assertTrue(flat['smart__enabled'])
+        self.assertFalse(flat['smart__one_click_battle'])
+        self.assertFalse(flat['smart__require_all_ready'])
 
         # Valid change applies; invalid hotkey keeps previous valid combo.
         flat['auto__delay_ms'] = 2500
         flat['hk__combo'] = u'ctrl+shift+f9'
+        flat['smart__one_click_battle'] = True
+        flat['smart__require_all_ready'] = True
         updated = apply_msa_settings_to_config(cfg, flat)
         self.assertEqual(updated['auto_open_window']['delay_seconds'], 2.5)
         self.assertEqual(updated['hotkey']['combo'], 'CTRL+SHIFT+F9')
+        self.assertTrue(updated['smart_battle_button']['one_click_battle'])
+        self.assertTrue(updated['smart_battle_button']['require_all_ready'])
 
         bad = apply_msa_settings_to_config(updated, {'hk__combo': u'ALT+R+T'})
         self.assertEqual(bad['hotkey']['combo'], 'CTRL+SHIFT+F9')
@@ -153,14 +160,28 @@ class TestPlatoonSettingsUI(unittest.TestCase):
         self.assertEqual(col1_sliders, ['auto__delay_ms', 'auto__retry_ms', 'auto__max_retries'])
         self.assertTrue(any(c.get('tooltip', '').startswith(u'{HEADER}') for c in tpl['column1'] if c.get('tooltip')))
         self.assertTrue(any(c.get('tooltip', '').startswith(u'{HEADER}') for c in tpl['column2'] if c.get('tooltip')))
+        col2_checks = [c.get('varName') for c in tpl['column2'] if c.get('type') == 'Checkbox']
+        self.assertIn('smart__one_click_battle', col2_checks)
+        self.assertIn('smart__require_all_ready', col2_checks)
         self.assertEqual(applied, [])
 
         fake_api.callback('other.mod', {'enabled': False})
         self.assertEqual(applied, [])
 
-        fake_api.callback(MOD_ID, {'smart__enabled': True, 'hk__combo': u'alt+q', 'auto__delay_ms': 1500})
+        fake_api.callback(
+            MOD_ID,
+            {
+                'smart__enabled': True,
+                'smart__one_click_battle': True,
+                'smart__require_all_ready': True,
+                'hk__combo': u'alt+q',
+                'auto__delay_ms': 1500,
+            },
+        )
         self.assertEqual(len(applied), 1)
         self.assertTrue(applied[0]['smart_battle_button']['enabled'])
+        self.assertTrue(applied[0]['smart_battle_button']['one_click_battle'])
+        self.assertTrue(applied[0]['smart_battle_button']['require_all_ready'])
         self.assertEqual(applied[0]['hotkey']['combo'], 'ALT+Q')
         self.assertEqual(applied[0]['auto_open_window']['delay_seconds'], 1.5)
 

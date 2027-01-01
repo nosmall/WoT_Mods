@@ -28,6 +28,8 @@ STRINGS = {
         'ui.hk_skip_ammo': u'Přeskočit kontrolu munice (zkratka)',
 
         'ui.smart_enabled': u'Zapnout chytré horní tlačítko',
+        'ui.smart_one_click': u'1-klik do bitvy (když jsou kolegové připraveni)',
+        'ui.smart_require_all': u'Blokovat BITVA!, dokud nejsou všichni připraveni',
         'ui.smart_skip_ammo': u'Přeskočit kontrolu munice (tlačítko)',
         'ui.debug_log': u'Podrobné logování (debug)',
 
@@ -51,8 +53,21 @@ STRINGS = {
             u'Pokud je horní tlačítko zašedlé kvůli nepřipravenosti v četě a tank je validní, '
             u'změní se na aktivní Připraven!. Jakmile můžeš do bitvy, zůstane nativní BITVA!.'
         ),
+        'tip.smart_one_click': (
+            u'Jako velitel čety: pokud už jsou všichni ostatní členové připraveni, tlačítko zůstane '
+            u'BITVA! a jediný klik tě označí jako připraveného a po potvrzení serveru spustí frontu.'
+        ),
+        'tip.smart_require_all': (
+            u'Jako velitel čety: dokud nejsou všichni ostatní členové připraveni, tlačítko BITVA! '
+            u'zůstane zašedlé s přehledem, na koho se čeká.'
+        ),
         'tip.smart_skip_ammo': u'Vypnuto = zachová nativní kontrolu munice hry.',
         'tip.debug_log': u'Zapne podrobné logování do game.log pro diagnostiku.',
+        'tip.btn_wait_header': u'Četa není připravena',
+        'tip.btn_wait_body': u'Čeká se na připravenost: %s',
+        'tip.btn_wait_body_generic': u'Ne všichni členové čety jsou připraveni do bitvy.',
+        'tip.btn_cd_header': u'Připraven! (čekání)',
+        'tip.btn_cd_body': u'Počkej chvíli na vypršení 5s prodlevy serveru.',
     },
     'en': {
         'ui.mod_title': u'nosmall — Platoon Quick Ready',
@@ -75,6 +90,8 @@ STRINGS = {
         'ui.hk_skip_ammo': u'Skip ammo check (hotkey)',
 
         'ui.smart_enabled': u'Enable smart header button',
+        'ui.smart_one_click': u'1-click battle (when members are ready)',
+        'ui.smart_require_all': u'Lock Battle! until all members ready',
         'ui.smart_skip_ammo': u'Skip ammo check (button)',
         'ui.debug_log': u'Verbose debug logging',
 
@@ -98,8 +115,21 @@ STRINGS = {
             u'When the top Battle! button is disabled due to unready platoon members and your '
             u'vehicle is valid, turns it into active Ready!. Leaves native Battle! once ready to queue.'
         ),
+        'tip.smart_one_click': (
+            u'As commander: when all other platoon members are already ready, keeps Battle! active '
+            u'and a single click readies you and enters the queue once confirmed.'
+        ),
+        'tip.smart_require_all': (
+            u'As commander: keeps Battle! disabled with a tooltip showing who is not ready yet '
+            u'until every platoon member is ready.'
+        ),
         'tip.smart_skip_ammo': u'Off = keeps the game native ammo check.',
         'tip.debug_log': u'Enables verbose logging in game.log for troubleshooting.',
+        'tip.btn_wait_header': u'Platoon not ready',
+        'tip.btn_wait_body': u'Waiting for players to get ready: %s',
+        'tip.btn_wait_body_generic': u'Not all platoon members are ready for battle.',
+        'tip.btn_cd_header': u'Ready! (cooldown)',
+        'tip.btn_cd_body': u'Please wait for the 5s server cooldown to expire.',
     },
 }
 

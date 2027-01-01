@@ -27,7 +27,7 @@ Hotové balíčky najdeš na stránce **[Latest Release](https://github.com/nosm
 
 | Mod | Verze | WoT | Funkce | Dokumentace |
 | --- | --- | --- | --- | --- |
-| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.3.2` | `2.4.2.2` | Auto-open okna čety po bitvě (B), garážová klávesová zkratka (C), volitelné chytré horní tlačítko `BITVA!` / `Připraven!` (A) a volitelné nastavení v `ModsSettingsAPI` (`Mod configurator`). | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
+| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.4.0` | `2.4.2.2` | Auto-open okna čety po bitvě (B), garážová klávesová zkratka (C), volitelné chytré horní tlačítko `BITVA!` / `Připraven!` (A) a volitelné nastavení v `ModsSettingsAPI` (`Mod configurator`). | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
 | **Auto Collector** (`auto_collector`) | `0.5.0` | `2.4.2.2` | Bezpečný sběr bezplatných odměn (klanové Mise turnusu, synergie psa, post-progrese posádky, Holiday Ops zdroje/měšec/pytle zdarma/přátelé, advent zdarma, Zimní nájezd) s přehledným stromem, read-only připomínkami ručního výběru, volitelným `ModsSettingsAPI` a přísným zákazem velkých lootboxů. | [README (CZ/EN)](mods/auto_collector/README.md) |
 
 ### Doporučená rozšíření (mimo `.wotmod`)
@@ -139,7 +139,7 @@ Prebuilt packages are published on the **[Latest Release](https://github.com/nos
 
 | Mod | Version | WoT | Features | Docs |
 | --- | --- | --- | --- | --- |
-| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.3.2` | `2.4.2.2` | Auto-opens the platoon window after battle (B), configurable garage hotkey (C), optional smart `Battle!` / `Ready!` header button (A), and optional `ModsSettingsAPI` (`Mod configurator`) UI. | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
+| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.4.0` | `2.4.2.2` | Auto-opens the platoon window after battle (B), configurable garage hotkey (C), optional smart `Battle!` / `Ready!` header button (A), and optional `ModsSettingsAPI` (`Mod configurator`) UI. | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
 | **Auto Collector** (`auto_collector`) | `0.5.0` | `2.4.2.2` | Safely collects free rewards (Clan Supply Tour of Duty, pet first-click synergy, crew post-progression, Holiday Ops resources/piggy bank/free sacks/friends, Advent free doors, Winter Raid) with grouped startup status, read-only manual-choice reminders, optional `ModsSettingsAPI` UI, and strict exclusion of large lootboxes. | [README (CZ/EN)](mods/auto_collector/README.md) |
 
 ### Recommended Extras (non-`.wotmod`)

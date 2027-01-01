@@ -66,6 +66,8 @@ Workflow `.github/workflows/release.yml` běží **úsporně** (běžné commity
   * `prerelease` — označit jako Pre-release,
   * `allow_unchanged_version` — povolit release i bez bumpu `version` (např. re-bundle kvůli novému upstream `ModsSettingsAPI` / `ModsListAPI`).
 
+* **Retence GitHub Releases:** Workflow po úspěšném publikování automaticky ponechává poslední **3** GitHub Releases a starší maže (bez `--cleanup-tag`, takže Git tagy zůstávají zachovány pro číslování `-rN` a `bump_version.py --check-release`).
+
 ## 5. Upstream závislosti v `*_with_menu.zip`
 
 * Konfigurace je v `tools/release_deps.json` (`izeberg/modssettingsapi` + `wot-public-mods/mods-list` → `me.poliroid.modslistapi_` + `net.openwg.gameface_`).

@@ -157,3 +157,45 @@ jobs:
             ARGS+=(--latest)
           fi
           gh "${ARGS[@]}"
+
+      - name: Prune old GitHub Releases (keep latest 3)
+        continue-on-error: true
+        env:
+          KEEP_RELEASES: "3"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          keep = max(1, int(os.environ.get('KEEP_RELEASES', '3')))
+          current_tag = os.environ.get('CURRENT_TAG', '')
+
+          raw = subprocess.check_output(
+              ['gh', 'release', 'list', '--limit', '100',
+               '--json', 'tagName,isDraft,isLatest,publishedAt'],
+              text=True,
+          )
+          releases = [r for r in json.loads(raw) if not r.get('isDraft')]
+          releases.sort(
+              key=lambda r: (
+                  bool(r.get('isLatest') or r.get('tagName') == current_tag),
+                  r.get('publishedAt') or '',
+              ),
+              reverse=True,
+          )
+
+          kept = []
+          deleted = []
+          for idx, rel in enumerate(releases):
+              tag = rel['tagName']
+              protected = bool(rel.get('isLatest') or tag == current_tag)
+              if idx < keep or protected:
+                  kept.append(tag)
+                  continue
+              subprocess.check_call(['gh', 'release', 'delete', tag, '--yes'])
+              deleted.append(tag)
+
+          print(f"Kept releases ({len(kept)}): {', '.join(kept) or 'none'}")
+          print(f"Deleted releases ({len(deleted)}): {', '.join(deleted) or 'none'}")
+          PY

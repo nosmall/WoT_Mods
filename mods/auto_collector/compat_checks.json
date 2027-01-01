@@ -106,13 +106,18 @@
     {
       "path": "scripts/client/gui/pet_system/pet_controller.pyc",
       "severity": "feature",
-      "feature": "Pet system first-click synergy",
+      "feature": "Pet system first-click synergy, events & bonus reminder",
       "classes": {
         "PetSystemController": {
           "methods": {
             "isEnabled": ["self"],
             "isFirstClickEnable": ["self"],
-            "getActivePet": ["self"]
+            "getActivePet": ["self"],
+            "getActiveEvent": ["self"],
+            "getUnlockedPets": ["self"],
+            "getAvailableBonuses": ["self"],
+            "isPetInHangarPromoting": ["self"],
+            "isInEventFullscreen": ["self"]
           }
         }
       }
@@ -120,12 +125,42 @@
     {
       "path": "scripts/client/gui/pet_system/processor.pyc",
       "severity": "feature",
-      "feature": "FirstClickSynergyProcessor",
+      "feature": "FirstClickSynergyProcessor & PetEventOpenProcessor",
       "classes": {
         "FirstClickSynergyProcessor": {
           "methods": {
             "__init__": ["self", "petID"],
             "_request": ["self", "callback"]
+          }
+        },
+        "PetEventOpenProcessor": {
+          "methods": {
+            "_request": ["self", "callback"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/pet_system/bonus_helper.pyc",
+      "severity": "feature",
+      "feature": "Pet active bonus reminder (read-only)",
+      "classes": {
+        "BonusItem": {
+          "methods": {
+            "getActiveBonus": ["cls"]
+          }
+        }
+      }
+    },
+    {
+      "path": "scripts/client/gui/offers/data_provider.pyc",
+      "severity": "feature",
+      "feature": "Depot offers reminder (read-only)",
+      "classes": {
+        "OffersDataProvider": {
+          "methods": {
+            "isSynced": ["self"],
+            "getAvailableOffers": ["self", "onlyVisible"]
           }
         }
       }

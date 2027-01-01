@@ -123,11 +123,62 @@ def _probe_personal_missions(lang, debug_logger):
     ]
 
 
+def _probe_depot_offers(lang, debug_logger):
+    from skeletons.gui.offers import IOffersDataProvider
+
+    provider = dependency.instance(IOffersDataProvider)
+    if provider is None:
+        return []
+    is_synced = getattr(provider, 'isSynced', None)
+    if callable(is_synced) and not is_synced():
+        return []
+    offers = provider.getAvailableOffers(onlyVisible=True) or []
+    count = len(offers)
+    if count <= 0:
+        return []
+    debug_logger('Reminder [depot_offers]: %d offer(s)' % count)
+    return [
+        ReminderItem(
+            'depot_offers',
+            tr(lang, 'reminder.depot_offers', count=count),
+            dedupe_key=u'offers:%d' % count,
+        )
+    ]
+
+
+def _probe_pet_bonus_unset(lang, debug_logger):
+    from gui.pet_system.bonus_helper import BonusItem
+    from skeletons.gui.pet_system import IPetSystemController
+
+    pet_ctrl = dependency.instance(IPetSystemController)
+    if pet_ctrl is None or not bool(pet_ctrl.isEnabled):
+        return []
+    unlocked = pet_ctrl.getUnlockedPets() or ()
+    if not unlocked:
+        return []
+    available = pet_ctrl.getAvailableBonuses() or ()
+    if not available:
+        return []
+    active_bonus = int(BonusItem.getActiveBonus() or 0)
+    if active_bonus > 0:
+        return []
+    debug_logger('Reminder [pet_bonus_unset]: no active pet bonus selected')
+    return [
+        ReminderItem(
+            'pet_bonus_unset',
+            tr(lang, 'reminder.pet_bonus_unset'),
+            dedupe_key=u'pet_bonus:unset',
+        )
+    ]
+
+
 _PROBES = (
     ('battle_pass_choice', _probe_battle_pass_choice),
     ('seniority_awards', _probe_seniority_awards),
     ('ho_gift_machine', _probe_ho_gift_machine),
     ('personal_missions', _probe_personal_missions),
+    ('depot_offers', _probe_depot_offers),
+    ('pet_bonus_unset', _probe_pet_bonus_unset),
 )
 
 

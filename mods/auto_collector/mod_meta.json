@@ -1,11 +1,11 @@
 {
   "id": "nosmall.auto_collector",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "verified_wot_version": "2.4.2.2",
   "name": "Auto Collector",
-  "description": "Safely collects free garage rewards (Clan Supply Tour of Duty, Pet first-click synergy, Crew post-progression, Holiday Ops resources/piggy bank/free sacks/friends, optional off-by-default Gift Machine token spinner, Advent Calendar free doors, Winter Raid progression) with unified compact CZ/EN notifications, read-only manual-choice reminders, interactive notifications, optional ModsSettingsAPI UI, and strict exclusion of large lootboxes.",
-  "summary_cs": "Bezpečný sběr bezplatných garážových odměn (klanové Mise turnusu, synergie psa, post-progrese posádky, Holiday Ops, advent zdarma, Zimní nájezd) s přehlednými notifikacemi a přísným zákazem velkých lootboxů.",
-  "summary_en": "Safely collects free garage rewards (Clan Supply, pet synergy, crew post-progression, Holiday Ops, Advent free doors, Winter Raid) with compact notifications and strict exclusion of large lootboxes.",
+  "description": "Safely collects free garage rewards (Clan Supply Tour of Duty, Pet first-click synergy, Pet free events/gifts, Crew post-progression, Holiday Ops resources/piggy bank/free sacks/friends, optional off-by-default Gift Machine token spinner, Advent Calendar free doors, Winter Raid progression) with unified compact CZ/EN notifications, read-only manual-choice reminders, interactive notifications, optional ModsSettingsAPI UI, and strict exclusion of large lootboxes.",
+  "summary_cs": "Bezpe\u010dn\u00fd sb\u011br bezplatn\u00fdch gar\u00e1\u017eov\u00fdch odm\u011bn (klanov\u00e9 Mise turnusu, synergie a ud\u00e1losti psa, post-progrese pos\u00e1dky, Holiday Ops, advent zdarma, Zimn\u00ed n\u00e1jezd) s p\u0159ehledn\u00fdmi notifikacemi a p\u0159\u00edsn\u00fdm z\u00e1kazem velk\u00fdch lootbox\u016f.",
+  "summary_en": "Safely collects free garage rewards (Clan Supply, pet synergy and events, crew post-progression, Holiday Ops, Advent free doors, Winter Raid) with compact notifications and strict exclusion of large lootboxes.",
   "author": "nosmall",
   "entry_module": "mod_auto_collector"
 }

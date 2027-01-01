@@ -42,7 +42,7 @@ class PetFirstClickSynergyCollector(BaseCollector):
         if not pet_ctrl.isFirstClickEnable():
             return None
         pet_id = pet_ctrl.getActivePet()
-        if pet_id is None:
+        if not pet_id:
             return None
         if not synergy_item.isFirstClickSynergyAvailable(pet_id):
             return None

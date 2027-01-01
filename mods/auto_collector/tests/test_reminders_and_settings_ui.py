@@ -35,6 +35,9 @@ def _install_reminder_stubs(
     events_cache=None,
     ho_ctrl=None,
     ho_coin_box=None,
+    offers_provider=None,
+    pet_ctrl=None,
+    pet_active_bonus=0,
     install_ho=True,
 ):
     _, dep_mod, _ = ensure_wot_stubs()
@@ -51,12 +54,20 @@ def _install_reminder_stubs(
     class _IHO(object):
         pass
 
+    class _IOffers(object):
+        pass
+
+    class _IPet(object):
+        pass
+
     dep_mod._registry.clear()
     dep_mod._registry.update({
         _IBP: bp_ctrl,
         _ISA: sa_ctrl,
         _IEvents: events_cache,
         _IHO: ho_ctrl,
+        _IOffers: offers_provider,
+        _IPet: pet_ctrl,
     })
 
     _ensure_pkg('skeletons')
@@ -69,6 +80,26 @@ def _install_reminder_stubs(
     se_mod = types.ModuleType('skeletons.gui.server_events')
     se_mod.IEventsCache = _IEvents
     sys.modules['skeletons.gui.server_events'] = se_mod
+
+    off_mod = types.ModuleType('skeletons.gui.offers')
+    off_mod.IOffersDataProvider = _IOffers
+    sys.modules['skeletons.gui.offers'] = off_mod
+
+    pet_sk_mod = types.ModuleType('skeletons.gui.pet_system')
+    pet_sk_mod.IPetSystemController = _IPet
+    sys.modules['skeletons.gui.pet_system'] = pet_sk_mod
+
+    _ensure_pkg('gui')
+    _ensure_pkg('gui.pet_system')
+    bh_mod = types.ModuleType('gui.pet_system.bonus_helper')
+
+    class _FakeBonusItem(object):
+        @classmethod
+        def getActiveBonus(cls):
+            return pet_active_bonus
+
+    bh_mod.BonusItem = _FakeBonusItem
+    sys.modules['gui.pet_system.bonus_helper'] = bh_mod
 
     for name in (
         'holiday_ops',
@@ -182,8 +213,40 @@ class _FakeEventsCache(object):
         return self._pm_cache
 
 
+class _FakeOffersProvider(object):
+    def __init__(self, synced=True, offers=()):
+        self._synced = synced
+        self._offers = list(offers)
+        self.last_only_visible = None
+
+    def isSynced(self):
+        return self._synced
+
+    def getAvailableOffers(self, onlyVisible=True):
+        self.last_only_visible = onlyVisible
+        return list(self._offers)
+
+
+class _FakePetCtrlForReminder(object):
+    def __init__(self, enabled=True, unlocked=(3,), bonuses=(1, 2)):
+        self._enabled = enabled
+        self._unlocked = list(unlocked)
+        self._bonuses = set(bonuses)
+
+    @property
+    def isEnabled(self):
+        return self._enabled
+
+    def getUnlockedPets(self):
+        return self._unlocked
+
+    def getAvailableBonuses(self):
+        return self._bonuses
+
+
 class TestReminders(unittest.TestCase):
-    def test_all_four_probes_detect_manual_choice_rewards(self):
+    def test_all_six_probes_detect_manual_choice_rewards(self):
+        offers = _FakeOffersProvider(synced=True, offers=[object(), object(), object()])
         rem_mod = _install_reminder_stubs(
             bp_ctrl=_FakeBP(count=3),
             sa_ctrl=_FakeSeniority(available=True, eligible=True, received=False, veh_sel=True, coins=8),
@@ -194,6 +257,9 @@ class TestReminders(unittest.TestCase):
             })),
             ho_ctrl=_FakeHO(enabled=True),
             ho_coin_box=_FakeCoinBox(count=5),
+            offers_provider=offers,
+            pet_ctrl=_FakePetCtrlForReminder(enabled=True, unlocked=(3,), bonuses=(1,)),
+            pet_active_bonus=0,
             install_ho=True,
         )
         cfg = merge_and_validate_config({})
@@ -208,12 +274,42 @@ class TestReminders(unittest.TestCase):
                 'seniority_awards_coins',
                 'ho_gift_machine',
                 'personal_missions',
+                'depot_offers',
+                'pet_bonus_unset',
             ],
         )
+        self.assertIs(offers.last_only_visible, True)
         self.assertIn(u'3', items[0].text)
         self.assertIn(u'8', items[3].text)
         self.assertIn(u'5', items[4].text)
         self.assertIn(u'2', items[5].text)
+        self.assertIn(u'3', items[6].text)
+        self.assertIn(u'bonus', items[7].text)
+
+    def test_depot_offers_and_pet_bonus_guards(self):
+        # Unsynced offers provider and active pet bonus must produce no reminders.
+        rem_mod = _install_reminder_stubs(
+            offers_provider=_FakeOffersProvider(synced=False, offers=[object()]),
+            pet_ctrl=_FakePetCtrlForReminder(enabled=True, unlocked=(3,), bonuses=(1,)),
+            pet_active_bonus=5,
+            install_ho=False,
+        )
+        self.assertEqual(rem_mod.probe_reminders(merge_and_validate_config({}), lang='cs'), [])
+
+        # Empty visible offers, disabled pet system, or no unlocked pets/bonuses must stay silent.
+        cases = [
+            (_FakeOffersProvider(synced=True, offers=()), _FakePetCtrlForReminder(enabled=False)),
+            (_FakeOffersProvider(synced=True, offers=()), _FakePetCtrlForReminder(enabled=True, unlocked=(), bonuses=(1,))),
+            (_FakeOffersProvider(synced=True, offers=()), _FakePetCtrlForReminder(enabled=True, unlocked=(3,), bonuses=())),
+        ]
+        for off_p, p_ctrl in cases:
+            rm = _install_reminder_stubs(
+                offers_provider=off_p,
+                pet_ctrl=p_ctrl,
+                pet_active_bonus=0,
+                install_ho=False,
+            )
+            self.assertEqual(rm.probe_reminders(merge_and_validate_config({}), lang='en'), [])
 
     def test_missing_holiday_ops_and_disabled_flags_and_zero_counts(self):
         rem_mod = _install_reminder_stubs(
@@ -387,6 +483,7 @@ class TestOptionalModsSettingsUI(unittest.TestCase):
             [
                 'col__clan_supply',
                 'col__pet_synergy',
+                'col__pet_event',
                 'col__crew_post_progression',
                 'col__advent_calendar',
                 'col__grinch_progression',
@@ -402,6 +499,9 @@ class TestOptionalModsSettingsUI(unittest.TestCase):
                 'col__ho_gift_machine',
             ],
         )
+        col2_vars = set(c.get('varName') for c in tpl['column2'])
+        self.assertIn('rem__depot_offers', col2_vars)
+        self.assertIn('rem__pet_bonus_unset', col2_vars)
         self.assertTrue(any(c.get('type') == 'Empty' for c in tpl['column1']))
         self.assertTrue(any(c.get('type') == 'Empty' for c in tpl['column2']))
         self.assertTrue(any(c.get('tooltip', '').startswith(u'{HEADER}') for c in tpl['column1'] if c.get('tooltip')))

@@ -16,6 +16,7 @@ Pořadí odpovídá zobrazení ve startovací kartě (od stálých garážových
 | --- | --- | --- | --- | --- |
 | Stálé | `clan_supply` | Klan (Turnus) — Mise turnusu | `"auto"` | Pouze v klanu při `REWARD_AVAILABLE` nebo nenulovém `previous_rewards` (nikdy nákup etap). |
 | Stálé | `pet_synergy` | Pes (synergie) — denní první klik | `"auto"` | Pouze čistý zisk bodů synergie (nikdy nemění aktivní bonus). |
+| Stálé | `pet_event` | Pes (událost) — bezplatné události/dárky psa | `"auto"` | Pouze aktivní událost odemčeného psa mimo promo/fullscreen (kredity/zálohy + body synergie, bez volby hráče). |
 | Stálé | `crew_post_progression` | Posádka (manuál) — univerzální manuál | `"auto"` | Vyzvedne 1 univerzální výcvikový manuál, jakmile přebytečné XP posádky dosáhnou limitu. |
 | Holiday Ops | `ho_resources` | Zdroje — denní sběr ze saní/rolby | `"auto"` | Pouze při cooldownu `0` a ve vlastním hangáru. |
 | Holiday Ops | `ho_piggy_bank` | Měšec (Piggy Bank) | `"auto"` | Pouze pokud `completed > received`. |
@@ -33,6 +34,8 @@ Mod **nikdy nekliká za hráče**, ale volitelně zobrazí jednu decentní infor
 * `seniority_awards` — nevyzvednutá Zasloužená odměna, výběr tanku nebo nevyužité žetony.
 * `ho_gift_machine` — nevyužité žetony do dárkového automatu Holiday Ops (automaticky se potlačí, pokud je sběrač `collectors.ho_gift_machine` přepnut z `"off"` na `"auto"` nebo `"notify"`).
 * `personal_missions` — dokončené Osobní mise čekající na ruční vyzvednutí / výběr členky posádky (`needToGetReward()`).
+* `depot_offers` — nevyzvednuté viditelné nabídky / zásilky s výběrem odměny ve Skladu (`IOffersDataProvider.getAvailableOffers(onlyVisible=True)`).
+* `pet_bonus_unset` — odemčený pes s dostupnými bonusy, ale bez vybraného aktivního denního bonusu (`BonusItem.getActiveBonus() == 0`).
 
 ### Volitelné herní nastavení (`ModsSettingsAPI`)
 
@@ -114,6 +117,7 @@ Cesta: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\config.
   "collectors": {
     "clan_supply": "auto",
     "pet_synergy": "auto",
+    "pet_event": "auto",
     "crew_post_progression": "auto",
     "ho_resources": "auto",
     "ho_piggy_bank": "auto",
@@ -127,7 +131,9 @@ Cesta: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\config.
     "battle_pass_choice": true,
     "seniority_awards": true,
     "ho_gift_machine": true,
-    "personal_missions": true
+    "personal_missions": true,
+    "depot_offers": true,
+    "pet_bonus_unset": true
   }
 }
 ```
@@ -149,8 +155,8 @@ Cesta: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\config.
 | `notify_reminders` | `bool` | `true` | `true` / `false` | Hlavní vypínač read-only připomínek na odměny s ručním výběrem. |
 | `ho_sacks_only_level1` | `bool` | `false` | `true` / `false` | `true` omezí `ho_sacks` výhradně na základní pytle úrovně 1 (`hoSackLevel1`); úrovně 1–5 jsou pytle od psa za denní mise podle jeho vylepšení (mod nikdy nic nekupuje ani neotevírá Velké magické krabičky). Běžně nech `false`. |
 | `debug_log` | `bool` | `false` | `true` / `false` | Podrobné diagnostické logování do `game.log`. |
-| `collectors.<id>` | `string` | `"auto"` (kromě `ho_gift_machine`: `"off"`) | `"auto"`, `"notify"`, `"off"` | Samostatný režim pro každý z 10 sběračů. |
-| `reminders.<id>` | `bool` | `true` | `true` / `false` | Samostatné zapnutí každé z 4 read-only připomínek. |
+| `collectors.<id>` | `string` | `"auto"` (kromě `ho_gift_machine`: `"off"`) | `"auto"`, `"notify"`, `"off"` | Samostatný režim pro každý z 11 sběračů. |
+| `reminders.<id>` | `bool` | `true` | `true` / `false` | Samostatné zapnutí každé z 6 read-only připomínek. |
 
 ### Diagnostika
 
@@ -179,6 +185,7 @@ Ordered from permanent garage features to seasonal events (matching the startup 
 | --- | --- | --- | --- | --- |
 | Permanent | `clan_supply` | Clan (Tour) — Tour of Duty missions | `"auto"` | Only while in a clan with `REWARD_AVAILABLE` or non-zero `previous_rewards` (never buys stages). |
 | Permanent | `pet_synergy` | Pet (synergy) — daily first-click | `"auto"` | Pure synergy points gain only (never changes active bonus). |
+| Permanent | `pet_event` | Pet (event) — free pet events/gifts | `"auto"` | Only active events for an unlocked pet outside promo/fullscreen (credits/reserves + synergy points, no player choice). |
 | Permanent | `crew_post_progression` | Crew (manual) — universal training manual | `"auto"` | Claims 1 free universal training manual when excess crew XP reaches threshold. |
 | Holiday Ops | `ho_resources` | Resources — daily snowcat/sleigh resources | `"auto"` | Only when cooldown is `0` and in your own hangar. |
 | Holiday Ops | `ho_piggy_bank` | Piggy Bank rewards | `"auto"` | Only when `completed > received`. |
@@ -196,6 +203,8 @@ The mod **never clicks choices on your behalf**, and can optionally display one 
 * `seniority_awards` — unclaimed Well-Deserved Reward pack, vehicle selection, or unspent tokens.
 * `ho_gift_machine` — unspent Holiday Ops Gift Machine tokens (automatically suppressed when `collectors.ho_gift_machine` is set to `"auto"` or `"notify"`).
 * `personal_missions` — completed Personal Missions awaiting manual claim / crew member choice (`needToGetReward()`).
+* `depot_offers` — unclaimed visible Depot offers awaiting manual gift selection (`IOffersDataProvider.getAvailableOffers(onlyVisible=True)`).
+* `pet_bonus_unset` — unlocked pet with available bonuses, but no active daily bonus selected (`BonusItem.getActiveBonus() == 0`).
 
 ### Optional In-Game UI (`ModsSettingsAPI`)
 
@@ -267,8 +276,8 @@ Path: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\config.j
 | `notify_reminders` | `bool` | `true` | `true` / `false` | Master switch for read-only manual-choice reminders. |
 | `ho_sacks_only_level1` | `bool` | `false` | `true` / `false` | When `true`, `ho_sacks` opens only basic level 1 sacks (`hoSackLevel1`); levels 1–5 are daily Holiday Ops dog sacks based on dog upgrades (the mod never buys sacks or opens Large Magic Boxes). Normally leave `false`. |
 | `debug_log` | `bool` | `false` | `true` / `false` | Verbose diagnostic logging in `game.log`. |
-| `collectors.<id>` | `string` | `"auto"` (`ho_gift_machine`: `"off"`) | `"auto"`, `"notify"`, `"off"` | Per-collector execution mode for all 10 collectors. |
-| `reminders.<id>` | `bool` | `true` | `true` / `false` | Per-reminder toggle for each of the 4 read-only reminders. |
+| `collectors.<id>` | `string` | `"auto"` (`ho_gift_machine`: `"off"`) | `"auto"`, `"notify"`, `"off"` | Per-collector execution mode for all 11 collectors. |
+| `reminders.<id>` | `bool` | `true` | `true` / `false` | Per-reminder toggle for each of the 6 read-only reminders. |
 
 ### Diagnostics
 

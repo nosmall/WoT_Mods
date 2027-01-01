@@ -634,6 +634,8 @@ class TestAntiLootboxStaticGuard(unittest.TestCase):
         'buyNyCoins',
         'PurchaseProgressionStageCtx',
         'SelectPetActiveBonusProcessor',
+        'ReceiveOfferGiftProcessor',
+        'PetPurchaseProcessor',
     )
 
     def test_no_forbidden_identifiers_in_src(self):

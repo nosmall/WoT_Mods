@@ -41,6 +41,7 @@ VALID_LANGUAGES = ('auto', 'cs', 'en')
 DEFAULT_COLLECTOR_MODES = {
     'clan_supply': 'auto',
     'pet_synergy': 'auto',
+    'pet_event': 'auto',
     'crew_post_progression': 'auto',
     'ho_resources': 'auto',
     'ho_piggy_bank': 'auto',
@@ -56,10 +57,12 @@ DEFAULT_REMINDERS = {
     'seniority_awards': True,
     'ho_gift_machine': True,
     'personal_missions': True,
+    'depot_offers': True,
+    'pet_bonus_unset': True,
 }
 
 COLLECTOR_GROUPS = (
-    ('permanent', ('clan_supply', 'pet_synergy', 'crew_post_progression')),
+    ('permanent', ('clan_supply', 'pet_synergy', 'pet_event', 'crew_post_progression')),
     ('holiday_ops', ('ho_resources', 'ho_piggy_bank', 'ho_sacks', 'ho_friends', 'ho_gift_machine')),
     ('seasonal', ('advent_calendar', 'grinch_progression')),
 )
@@ -98,6 +101,10 @@ DEFAULT_CONFIG = {
             ),
             'clan_supply': 'Klan — vyzvednutí hotových odměn z Mise turnusu (bez nákupu etap).',
             'pet_synergy': 'Pes/Mazlíček — pouze denní první klik synergie (žádná změna bonusu).',
+            'pet_event': (
+                'Pes/Mazlíček — vyzvednutí aktivní bezplatné události/dárku psa '
+                '(kredity/zálohy + body synergie, bez volby hráče).'
+            ),
             'crew_post_progression': (
                 'Post-progrese posádky — vyzvednutí bezplatného univerzálního výcvikového manuálu '
                 'po naplnění přebytečných XP posádky.'
@@ -134,6 +141,8 @@ DEFAULT_CONFIG = {
                 '(automaticky se potlačí, pokud collectors.ho_gift_machine není "off").'
             ),
             'personal_missions': 'Upozorní na dokončené Osobní mise čekající na ruční vyzvednutí / výběr členky posádky.',
+            'depot_offers': 'Upozorní na nevyzvednuté nabídky / zásilky s výběrem odměny ve Skladu.',
+            'pet_bonus_unset': 'Upozorní, pokud máš odemčeného psa s dostupným bonusem, ale žádný denní bonus není vybraný.',
         },
     },
     'enabled': True,

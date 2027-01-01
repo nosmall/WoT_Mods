@@ -74,6 +74,20 @@
           ]
         },
         {
+          "path": ["collectors", "pet_event"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Mazlíček — události/dárky",
+          "label_en": "Pet — events/gifts",
+          "help_cs": "Vyzvedne bezplatné události psa (kredity/zálohy + body synergie, bez volby hráče).",
+          "help_en": "Claims free pet events/gifts (credits/reserves + synergy points, no player choice).",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
           "path": ["collectors", "crew_post_progression"],
           "type": "select",
           "default": "auto",
@@ -288,6 +302,24 @@
           "label_en": "Personal missions",
           "help_cs": "Upozorní na dokončené mise čekající na ruční výběr.",
           "help_en": "Reminds you about completed missions awaiting manual claim."
+        },
+        {
+          "path": ["reminders", "depot_offers"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Sklad — nabídky a zásilky",
+          "label_en": "Depot — offers & deliveries",
+          "help_cs": "Upozorní na nevyzvednuté nabídky s výběrem odměny ve Skladu.",
+          "help_en": "Reminds you about unclaimed Depot offers awaiting manual choice."
+        },
+        {
+          "path": ["reminders", "pet_bonus_unset"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Mazlíček — nevybraný denní bonus",
+          "label_en": "Pet — no active daily bonus",
+          "help_cs": "Upozorní, pokud máš dostupný bonus psa, ale žádný není aktivní.",
+          "help_en": "Reminds you when pet bonuses are available but none is active."
         }
       ]
     },

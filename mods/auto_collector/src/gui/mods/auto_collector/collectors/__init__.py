@@ -10,11 +10,13 @@ from .ho_gift_machine import HolidayOpsGiftMachineCollector
 from .ho_piggy_bank import HolidayOpsPiggyBankCollector
 from .ho_resources import HolidayOpsResourcesCollector
 from .ho_sacks import HolidayOpsSacksCollector
+from .pet_event import PetEventCollector
 from .pet_synergy import PetFirstClickSynergyCollector
 
 COLLECTOR_CLASSES = (
     ClanSupplyCollector,
     PetFirstClickSynergyCollector,
+    PetEventCollector,
     CrewPostProgressionCollector,
     HolidayOpsResourcesCollector,
     HolidayOpsPiggyBankCollector,

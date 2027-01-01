@@ -42,6 +42,8 @@ REMINDER_ORDER = (
     'seniority_awards',
     'ho_gift_machine',
     'personal_missions',
+    'depot_offers',
+    'pet_bonus_unset',
 )
 
 SCAN_BUTTON_VAR = 'notify_on_startup'

@@ -1,9 +1,11 @@
 {
   "id": "nosmall.platoon_quick_ready",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "verified_wot_version": "2.4.2.2",
   "name": "Platoon Quick Ready",
   "description": "Auto-opens the platoon window after battle, adds a garage ready hotkey, includes an optional smart Battle/Ready header button (Variant A), and registers an optional ModsSettingsAPI card.",
+  "summary_cs": "Auto-otevírání okna čety po bitvě, klávesová zkratka Připraven v garáži, volitelné chytré tlačítko BITVA!/Připraven! a volitelné nastavení v ModsSettingsAPI.",
+  "summary_en": "Auto-opens the platoon window after battle, adds a garage ready hotkey, includes an optional smart Battle/Ready button, and supports ModsSettingsAPI.",
   "author": "nosmall",
   "entry_module": "mod_platoon_quick_ready"
 }

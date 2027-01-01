@@ -1,0 +1,9 @@
+{
+  "id": "nosmall.wot_mods_manager",
+  "name": "Nosmall WoT Mods Manager",
+  "version": "1.0.0",
+  "min_schema_version": 1,
+  "min_manager_version": "1.0.0",
+  "asset_name": "Nosmall_WoT_Mods_Manager.exe",
+  "zip_name": "Nosmall_WoT_Mods_Manager.zip"
+}

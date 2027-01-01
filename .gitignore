@@ -12,6 +12,12 @@ extras/*/src/config.psd1
 extras/*/src/logs/
 extras/*/src/backups/
 extras/*/dev/
+extras/wot_mods_manager/config.json
+extras/wot_mods_manager/state.json
+extras/wot_mods_manager/bin/
+*.exe
+*.old
+*.new
 
 # Local config, scripts, and secrets
 .author-profile

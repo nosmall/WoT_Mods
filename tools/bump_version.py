@@ -10,15 +10,24 @@ res/ with a forgotten version bump.
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 
 from _common import MOD_NAME_RE, MODS_DIR, ROOT, discover_mods, load_meta
+from _manifest import MANAGER_META_PATH, load_manager_meta, validate_mod_config_schemas
 from build import sync_root_readme_versions
 
 SEMVER_RE = re.compile(r'^(\d+)\.(\d+)\.(\d+)$')
 WOT_VER_RE = re.compile(r'^\d+\.\d+\.\d+\.\d+$')
 CODE_SUBDIRS = ('src', 'res')
+MANAGER_CODE_PATHS = (
+    'extras/wot_mods_manager/cmd',
+    'extras/wot_mods_manager/internal',
+    'extras/wot_mods_manager/assets',
+    'extras/wot_mods_manager/go.mod',
+    'extras/wot_mods_manager/go.sum',
+)
 
 
 def parse_semver(version_str):
@@ -46,7 +55,90 @@ def write_meta(mod_dir, meta):
     meta_path.write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def sync_manager_winres_version(version):
+    """Sync RT_VERSION fields in winres.json and regenerate .syso when go-winres is installed."""
+    winres_path = MANAGER_META_PATH.parent / 'assets' / 'winres' / 'winres.json'
+    if not winres_path.is_file():
+        return
+    data = json.loads(winres_path.read_text(encoding='utf-8'))
+    ver_block = data.get('RT_VERSION', {}).get('#1', {}).get('0000', {})
+    if ver_block:
+        ver4 = f'{version}.0'
+        ver_block.setdefault('fixed', {})['file_version'] = ver4
+        ver_block.setdefault('fixed', {})['product_version'] = ver4
+        info = ver_block.setdefault('info', {}).setdefault('0409', {})
+        info['FileVersion'] = version
+        info['ProductVersion'] = version
+        winres_path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
+    if shutil.which('go-winres'):
+        res = subprocess.run(
+            [
+                'go-winres', 'make',
+                '--in', 'assets/winres/winres.json',
+                '--out', 'cmd/wot-mods-manager/rsrc',
+                '--arch', 'amd64',
+                '--file-version', f'{version}.0',
+                '--product-version', version,
+            ],
+            cwd=str(MANAGER_META_PATH.parent),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f'go-winres make failed: {res.stderr.strip() or res.stdout.strip()}')
+
+
+def check_manager_winres_sync(expected_version):
+    winres_path = MANAGER_META_PATH.parent / 'assets' / 'winres' / 'winres.json'
+    if not winres_path.is_file():
+        return ['[manager] Missing extras/wot_mods_manager/assets/winres/winres.json']
+    data = json.loads(winres_path.read_text(encoding='utf-8'))
+    ver_block = data.get('RT_VERSION', {}).get('#1', {}).get('0000', {})
+    fixed = ver_block.get('fixed', {})
+    info = ver_block.get('info', {}).get('0409', {})
+    expected4 = f'{expected_version}.0'
+    mismatches = []
+    if fixed.get('file_version') != expected4 or fixed.get('product_version') != expected4:
+        mismatches.append(f"fixed=({fixed.get('file_version')}, {fixed.get('product_version')})")
+    if info.get('FileVersion') != expected_version or info.get('ProductVersion') != expected_version:
+        mismatches.append(f"info=({info.get('FileVersion')}, {info.get('ProductVersion')})")
+    if mismatches:
+        return [
+            f"[manager] winres.json out of sync with manager_meta.json ({expected_version}): "
+            + ', '.join(mismatches)
+        ]
+    return []
+
+
+def bump_manager_version(bump_spec):
+    meta = load_manager_meta()
+    old_ver = str(meta['version'])
+    new_ver = compute_next_version(old_ver, bump_spec)
+    if parse_semver(new_ver) <= parse_semver(old_ver):
+        raise ValueError(
+            f"New manager version '{new_ver}' must be strictly greater than '{old_ver}'."
+        )
+    meta['version'] = new_ver
+    MANAGER_META_PATH.write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8', newline='\n')
+    sync_manager_winres_version(new_ver)
+    print(f'==> [manager] Bumped version: {old_ver} -> {new_ver}')
+
+
+def load_manager_meta_at_ref(ref):
+    res = run_git(['show', f'{ref}:extras/wot_mods_manager/manager_meta.json'])
+    if res.returncode != 0:
+        return None
+    try:
+        return json.loads(res.stdout)
+    except ValueError:
+        return None
+
+
 def bump_mod_version(mod_name, bump_spec):
+    if mod_name == 'manager':
+        bump_manager_version(bump_spec)
+        return
     available = discover_mods()
     if not MOD_NAME_RE.match(mod_name) or mod_name not in available:
         raise RuntimeError(
@@ -158,6 +250,7 @@ def check_release_readiness(base_ref='', allow_unchanged=False):
             errors.append(f"[{mod_name}] Invalid verified_wot_version: {wot_ver!r}")
 
     errors.extend(check_readme_sync())
+    errors.extend(validate_mod_config_schemas())
 
     resolved_base = base_ref.strip() or find_latest_release_tag()
     if not resolved_base:
@@ -203,6 +296,49 @@ def check_release_readiness(base_ref='', allow_unchanged=False):
                     errors.append(msg)
             else:
                 print(f'  [OK]  {mod_name} bumped {old_ver} -> {cur_ver} ({len(changed_files)} file(s) changed)')
+
+    if MANAGER_META_PATH.is_file():
+        try:
+            mgr_meta = load_manager_meta()
+            parse_semver(mgr_meta['version'])
+            errors.extend(check_manager_winres_sync(str(mgr_meta['version'])))
+        except (ValueError, KeyError) as exc:
+            errors.append(f'[manager] {exc}')
+            mgr_meta = None
+        if mgr_meta is not None and resolved_base:
+            old_mgr = load_manager_meta_at_ref(resolved_base)
+            if old_mgr is None:
+                print(f'  [NEW] manager v{mgr_meta["version"]} (added since {resolved_base})')
+            else:
+                old_ver = str(old_mgr.get('version', '0.0.0'))
+                cur_ver = str(mgr_meta['version'])
+                if parse_semver(cur_ver) < parse_semver(old_ver):
+                    errors.append(
+                        f'[manager] Version downgraded ({old_ver} -> {cur_ver}) since {resolved_base}.'
+                    )
+                else:
+                    diff_res = run_git(['diff', '--name-only', resolved_base, '--', *MANAGER_CODE_PATHS])
+                    if diff_res.returncode != 0:
+                        errors.append(
+                            f'[manager] git diff against {resolved_base} failed: {diff_res.stderr.strip()}'
+                        )
+                    else:
+                        changed = [line.strip() for line in diff_res.stdout.splitlines() if line.strip()]
+                        if not changed:
+                            print(f'  [OK]  manager v{cur_ver} (no manager code changes since {resolved_base})')
+                        elif parse_semver(cur_ver) == parse_semver(old_ver):
+                            msg = (
+                                f"[manager] {len(changed)} file(s) changed under extras/wot_mods_manager/ "
+                                f"since '{resolved_base}' (e.g. {changed[0]}), but version in "
+                                f"manager_meta.json is still '{cur_ver}'. "
+                                'Run: python tools/bump_version.py manager patch|minor|major'
+                            )
+                            if allow_unchanged:
+                                print(f'  [WARN] {msg} (allowed via --allow-unchanged)')
+                            else:
+                                errors.append(msg)
+                        else:
+                            print(f'  [OK]  manager bumped {old_ver} -> {cur_ver} ({len(changed)} file(s) changed)')
 
     if errors:
         print('\nRelease version guard FAILED:', file=sys.stderr)

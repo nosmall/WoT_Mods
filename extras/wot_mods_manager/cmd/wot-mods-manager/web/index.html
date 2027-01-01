@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nosmall WoT Mods Manager</title>
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <svg id="svgDefs" class="svg-defs" aria-hidden="true">
+    <defs>
+      <linearGradient id="wm-bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#111317"/>
+        <stop offset="100%" stop-color="#1B1F27"/>
+      </linearGradient>
+      <linearGradient id="wm-amber" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F59E0B"/>
+        <stop offset="100%" stop-color="#EA580C"/>
+      </linearGradient>
+    </defs>
+    <symbol id="wm-logo" viewBox="0 0 256 256">
+      <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#wm-bg)" stroke="#2D333F" stroke-width="6"/>
+      <path d="M128 34 L208 68 L208 134 C208 180 174 210 128 224 C82 210 48 180 48 134 L48 68 Z" fill="#222732" stroke="url(#wm-amber)" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M128 84 L128 138" stroke="#F3F4F6" stroke-width="15" stroke-linecap="round"/>
+      <path d="M102 118 L128 144 L154 118" fill="none" stroke="#F3F4F6" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M96 176 L160 176" stroke="url(#wm-amber)" stroke-width="12" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="ic-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+    </symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>
+    </symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6L9 17l-5-5"/>
+    </symbol>
+    <symbol id="ic-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 9v4"/><path d="M12 17h.01"/>
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+    </symbol>
+    <symbol id="ic-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>
+    </symbol>
+    <symbol id="ic-diag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-4l-3 8-6-16-3 8H2"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6L6 18"/><path d="M6 6l12 12"/>
+    </symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+    </symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+  </svg>
+
+  <div id="bootOverlay" class="boot-overlay" role="status" aria-live="polite">
+    <div class="boot-card">
+      <svg class="boot-logo" viewBox="0 0 256 256" width="56" height="56" aria-hidden="true">
+        <use href="#wm-logo"/>
+      </svg>
+      <div class="boot-heading">Nosmall WoT Mods Manager</div>
+      <div id="bootTagline" class="boot-tagline"></div>
+      <div class="boot-steps">
+        <div id="stepEngine" class="boot-step running"><span class="step-icon"></span><span id="stepEngineLabel" class="step-label"></span></div>
+        <div id="stepGame" class="boot-step running"><span class="step-icon"></span><span id="stepGameLabel" class="step-label"></span></div>
+        <div id="stepGitHub" class="boot-step running"><span class="step-icon"></span><span id="stepGitHubLabel" class="step-label"></span></div>
+      </div>
+      <div id="bootError" class="boot-error hidden"></div>
+      <button id="bootContinueBtn" class="btn btn-secondary btn-sm hidden" type="button"></button>
+    </div>
+  </div>
+
+  <div class="app">
+    <div id="updateBanner" class="banner banner-update hidden" role="status">
+      <div class="banner-main">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-download"/></svg>
+        <span id="updateBannerText"></span>
+      </div>
+      <div class="banner-actions">
+        <button id="updateNowBtn" class="btn btn-accent btn-xs" type="button"></button>
+        <button id="updateNotesBtn" class="btn btn-secondary btn-xs" type="button"></button>
+        <button id="updateSkipBtn" class="icon-btn icon-btn-xs" type="button" aria-label="Skip">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="errorBanner" class="banner banner-error hidden" role="alert"></div>
+    <div id="busyBanner" class="banner banner-busy hidden" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="busyText"></span>
+    </div>
+
+    <section class="card game-card">
+      <div class="game-head">
+        <div class="brand-row">
+          <svg class="brand-logo" viewBox="0 0 256 256" width="24" height="24" aria-hidden="true">
+            <use href="#wm-logo"/>
+          </svg>
+          <div>
+            <div class="brand-title">Nosmall WoT Mods Manager</div>
+            <div id="releaseMeta" class="brand-sub tabular"></div>
+          </div>
+        </div>
+        <div class="head-right">
+          <span id="netPill" class="pill pill-muted"><span class="dot"></span><span id="netLabel"></span></span>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button id="langCS" class="lang-btn" type="button">CZ</button>
+            <button id="langEN" class="lang-btn" type="button">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="path-row">
+        <div class="path-info">
+          <span id="wotDirLabel" class="meta-label"></span>
+          <div id="wotDirValue" class="path-value">–</div>
+        </div>
+        <div class="path-btns">
+          <button id="changeDirBtn" class="btn btn-secondary btn-xs" type="button"></button>
+          <button id="openModsBtn" class="icon-btn icon-btn-sm" type="button" aria-label="Open mods">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-folder"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span id="gameVerLabel" class="meta-label"></span>
+          <span id="gameVerValue" class="meta-value tabular">–</span>
+        </div>
+        <div class="meta-item">
+          <span id="releaseVerLabel" class="meta-label"></span>
+          <span id="releaseVerValue" class="meta-value tabular">–</span>
+        </div>
+        <div class="meta-item">
+          <span id="procLabel" class="meta-label"></span>
+          <span id="procValue" class="meta-value">–</span>
+        </div>
+      </div>
+
+      <div id="mismatchAlert" class="inline-alert inline-alert-warn hidden">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-warn"/></svg>
+        <span id="mismatchText"></span>
+      </div>
+
+      <div id="staleAlert" class="inline-alert inline-alert-warn hidden">
+        <div class="alert-left">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-warn"/></svg>
+          <span id="staleText"></span>
+        </div>
+        <button id="cleanupStaleBtn" class="btn btn-warning btn-xs" type="button"></button>
+      </div>
+    </section>
+
+    <section class="mods-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2 id="modsHeading"></h2>
+          <span id="modsCount" class="count-pill tabular">0</span>
+        </div>
+        <button id="refreshBtn" class="icon-btn icon-btn-xs" type="button" aria-label="Refresh">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-refresh"/></svg>
+        </button>
+      </div>
+      <div id="modsList" class="mods-list"></div>
+    </section>
+
+    <section id="menuCard" class="card menu-card hidden">
+      <div class="menu-head">
+        <div class="menu-title-wrap">
+          <svg class="ic ic-sm menu-ic" aria-hidden="true"><use href="#ic-menu"/></svg>
+          <div>
+            <div class="menu-title-row">
+              <span id="menuTitle" class="menu-title"></span>
+              <span id="menuStatusBadge" class="status-badge"></span>
+            </div>
+            <div id="menuSub" class="menu-sub"></div>
+          </div>
+        </div>
+        <div id="menuActions" class="menu-btns"></div>
+      </div>
+    </section>
+
+    <footer class="actions-bar">
+      <button id="updateAllBtn" class="btn btn-accent" type="button"></button>
+      <button id="diagBtn" class="btn btn-secondary" type="button">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-diag"/></svg>
+        <span id="diagBtnLabel"></span>
+      </button>
+      <button id="uninstallAllBtn" class="btn btn-ghost-danger" type="button">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-trash"/></svg>
+        <span id="uninstallAllLabel"></span>
+      </button>
+    </footer>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalCard" class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button id="modalCloseBtn" class="icon-btn icon-btn-sm" type="button" aria-label="Close">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>/*__SCRIPT__*/</script>
+</body>
+</html>

@@ -12,8 +12,8 @@ import unittest
 SRC_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src'))
 sys.path.insert(0, os.path.join(SRC_ROOT, 'gui', 'mods'))
 
-from platoon_quick_ready import DEFAULT_CONFIG  # noqa: E402
-from platoon_quick_ready.config_io import load_config  # noqa: E402
+from platoon_quick_ready import DEFAULT_CONFIG, safe_log  # noqa: E402
+from platoon_quick_ready.config_io import load_config, resolve_config_path  # noqa: E402
 from platoon_quick_ready.core import (  # noqa: E402
     is_not_ready_restriction,
     merge_and_validate_config,
@@ -274,6 +274,50 @@ class TestConfigIO(unittest.TestCase):
             handle.write(u'{invalid json')
         recovered = load_config(cfg_path)
         self.assertEqual(recovered, DEFAULT_CONFIG)
+
+    def test_resolve_config_path_unicode_and_legacy_migration(self):
+        prefs_utf8 = u'/tmp/Jiří/Wargaming.net/WorldOfTanks/preferences.xml'.encode('utf-8')
+        resolved = resolve_config_path(prefs_path_fn=lambda: prefs_utf8, fallback_path=u'fallback.json')
+        self.assertIsInstance(resolved, unicode)
+        self.assertTrue(resolved.endswith(os.path.join(u'mods', u'nosmall', u'platoon_quick_ready', u'config.json')))
+        self.assertIn(u'Jiří', resolved)
+
+        def boom():
+            raise RuntimeError('no prefs')
+
+        self.assertEqual(resolve_config_path(prefs_path_fn=boom, fallback_path=u'fallback.json'), u'fallback.json')
+
+        legacy = os.path.join(self.tmpdir, 'legacy', 'config.json')
+        primary = os.path.join(self.tmpdir, 'appdata', 'config.json')
+        os.makedirs(os.path.dirname(legacy))
+        with io.open(legacy, 'w', encoding='utf-8') as handle:
+            handle.write(u'{"enabled": true, "hotkey": {"combo": "F8"}}\n')
+
+        logs = []
+        migrated = load_config(primary, logger=logs.append, legacy_path=legacy)
+        self.assertTrue(os.path.isfile(primary))
+        self.assertEqual(migrated['hotkey']['combo'], 'F8')
+        self.assertTrue(any(u'Migrated config from legacy path' in m for m in logs))
+
+        # Primary is never overwritten by legacy on later loads.
+        with io.open(legacy, 'w', encoding='utf-8') as handle:
+            handle.write(u'{"enabled": false, "hotkey": {"combo": "F9"}}\n')
+        second = load_config(primary, logger=logs.append, legacy_path=legacy)
+        self.assertTrue(second['enabled'])
+        self.assertEqual(second['hotkey']['combo'], 'F8')
+
+    def test_safe_log_handles_unicode_paths(self):
+        import StringIO
+        old_stdout = sys.stdout
+        buf = StringIO.StringIO()
+        sys.stdout = buf
+        try:
+            safe_log(u'Migrated config -> C:\\Users\\Jiří\\AppData\\config.json')
+        finally:
+            sys.stdout = old_stdout
+        out = buf.getvalue()
+        self.assertIsInstance(out, str)
+        self.assertIn(u'Jiří'.encode('utf-8'), out)
 
 
 if __name__ == '__main__':

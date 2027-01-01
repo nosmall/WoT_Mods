@@ -209,7 +209,7 @@ class HolidayOpsFriendsCollector(BaseCollector):
                         self._tr(
                             'ok.ho_friends_partial',
                             ok=len(collected),
-                            err=len(errors),
+                            err_text=self._fmt_err_count(len(errors)),
                         )
                     )
                 )
@@ -242,15 +242,21 @@ class HolidayOpsFriendsCollector(BaseCollector):
                 if self._aborted or not self._safety_check():
                     self._debug('Aborting friend visit after enter (%s)' % spa_id)
                 elif not bool(friend_ctrl.isInFriendHangar):
-                    errors.append(self._tr('err.friends_enter', spa_id=spa_id))
+                    err_txt = self._tr('err.friends_enter', spa_id=spa_id)
+                    self._logger(u'HO friends error: %s' % err_txt)
+                    errors.append(err_txt)
                 elif friend_ctrl.getFriendCollectingCooldownTime() <= 0:
                     res = yield friend_ctrl.collectFriendResources()
                     if res is False:
-                        errors.append(self._tr('err.friends_collect', spa_id=spa_id))
+                        err_txt = self._tr('err.friends_collect', spa_id=spa_id)
+                        self._logger(u'HO friends error: %s' % err_txt)
+                        errors.append(err_txt)
                     else:
                         collected.append(spa_id)
             except Exception as exc:
-                errors.append(self._tr('err.friends_exc', spa_id=spa_id, err=exc))
+                err_txt = self._tr('err.friends_exc', spa_id=spa_id, err=exc)
+                self._logger(u'HO friends error: %s' % err_txt)
+                errors.append(err_txt)
             finally:
                 # Always restore own hangar immediately after each friend visit.
                 self._safe_leave_friend_hangar(friend_ctrl)

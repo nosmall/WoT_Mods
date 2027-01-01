@@ -38,8 +38,8 @@ Stáhni z **[GitHub Releases](https://github.com/nosmall/WoT_Mods/releases/lates
 
 1. Zavři hru.
 2. Zkopíruj soubor `nosmall.platoon_quick_ready_<verze>.wotmod` (případně všechny `.wotmod` soubory z `_with_menu.zip`) do `<WOT_DIR>/mods/<verze_hry>/` (při aktualizaci nejprve smaž starší verzi `nosmall.platoon_quick_ready_*.wotmod`).
-3. Spusť hru — při prvním startu se automaticky vytvoří (nebo při aktualizaci bezpečně doplní se zachováním tvých hodnot) konfigurační soubor s českými komentáři v klíči `_comments`.
-4. **Rollback:** Zavři hru a smaž `nosmall.platoon_quick_ready_*.wotmod` (a volitelně složku `<WOT_DIR>/mods/configs/nosmall/platoon_quick_ready/`).
+3. Spusť hru — při prvním startu se automaticky vytvoří (nebo při aktualizaci bezpečně přenese ze staré cesty `mods/configs/nosmall/platoon_quick_ready/config.json` se zachováním tvých hodnot) konfigurační soubor v `%APPDATA%` s českými komentáři v klíči `_comments`.
+4. **Rollback:** Zavři hru a smaž `nosmall.platoon_quick_ready_*.wotmod` (a volitelně složku `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\platoon_quick_ready\`).
 
 ### Sestavení ze zdrojového kódu
 
@@ -60,7 +60,7 @@ Pokud máš nainstalovaný `ModsSettingsAPI` (`izeberg.modssettingsapi` — **Mo
 
 ### Konfigurace (`config.json`)
 
-Cesta: `<WOT_DIR>/mods/configs/nosmall/platoon_quick_ready/config.json` *(při použití volitelného `ModsSettingsAPI` lze měnit živě ve hře, jinak po ruční úpravě restartuj hru)*.
+Cesta: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\platoon_quick_ready\config.json` *(přes `BigWorld.wg_getPreferencesFilePath()` — přežije smazání/reinstalaci složek `mods/` i `res_mods/` a patche hry; při prvním spuštění se automaticky zmigruje starý `<WOT_DIR>/mods/configs/nosmall/platoon_quick_ready/config.json`, pokud existuje; při použití volitelného `ModsSettingsAPI` lze měnit živě ve hře, jinak po ruční úpravě restartuj hru)*.
 
 Protože standardní JSON nepodporuje `//` komentáře, je stručný popis každé volby přímo uvnitř `config.json` pod klíčem `_comments`.
 
@@ -157,8 +157,8 @@ Download from **[GitHub Releases](https://github.com/nosmall/WoT_Mods/releases/l
 
 1. Close the game.
 2. Copy `nosmall.platoon_quick_ready_<version>.wotmod` (or all `.wotmod` files from `_with_menu.zip`) into `<WOT_DIR>/mods/<game_version>/` (when updating, delete the previous `nosmall.platoon_quick_ready_*.wotmod` first).
-3. Launch the game — the config file is automatically created on first launch (or safely migrated on update while preserving your values) with inline documentation in the `_comments` key.
-4. **Rollback:** Close the game and delete `nosmall.platoon_quick_ready_*.wotmod` (and optionally `<WOT_DIR>/mods/configs/nosmall/platoon_quick_ready/`).
+3. Launch the game — the config file is automatically created in `%APPDATA%` (or automatically migrated from legacy `mods/configs/nosmall/platoon_quick_ready/config.json` while keeping your values) with inline documentation in the `_comments` key.
+4. **Rollback:** Close the game and delete `nosmall.platoon_quick_ready_*.wotmod` (and optionally `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\platoon_quick_ready\`).
 
 ### Building from Source
 
@@ -179,7 +179,7 @@ If `ModsSettingsAPI` (`izeberg.modssettingsapi` — **Mod configurator**) is ins
 
 ### Configuration (`config.json`)
 
-Path: `<WOT_DIR>/mods/configs/nosmall/platoon_quick_ready/config.json` *(editable live in-game with optional `ModsSettingsAPI`; otherwise restart the game after manual editing)*.
+Path: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\platoon_quick_ready\config.json` *(resolved via `BigWorld.wg_getPreferencesFilePath()` — survives wiping `mods/` / `res_mods/` and WoT patches; automatically migrates from legacy `<WOT_DIR>/mods/configs/nosmall/platoon_quick_ready/config.json` on first run; editable live in-game with optional `ModsSettingsAPI`)*.
 
 Because standard JSON does not support `//` comments, option descriptions are stored inside `config.json` under the `_comments` key.
 

@@ -4,7 +4,7 @@
 from __future__ import unicode_literals
 
 from ..core import CollectResult
-from ..i18n import tr
+from ..i18n import format_error_count, tr
 
 
 class BaseCollector(object):
@@ -31,6 +31,9 @@ class BaseCollector(object):
 
     def _tr(self, key, **kwargs):
         return tr(self._get_lang(), key, **kwargs)
+
+    def _fmt_err_count(self, count):
+        return format_error_count(self._get_lang(), count)
 
     def get_label(self):
         return self._tr('label.' + self.collector_id) if self.collector_id else self.label

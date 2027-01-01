@@ -289,7 +289,11 @@ class TestFriendsCollectorReturnGuarantee(unittest.TestCase):
         DEP._registry['HO'] = FakeHO()
         friend = FakeFriend()
         DEP._registry['Friend'] = friend
-        col = HolidayOpsFriendsCollector(get_config=lambda: {'friend_step_delay_sec': 0.5})
+        logged = []
+        col = HolidayOpsFriendsCollector(
+            get_config=lambda: {'friend_step_delay_sec': 0.5},
+            logger=logged.append,
+        )
         col._import_api = lambda: ('HO', 'Friend', Keys)
 
         results = []
@@ -307,6 +311,8 @@ class TestFriendsCollectorReturnGuarantee(unittest.TestCase):
         )
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].status, 'error')
+        self.assertEqual(len(logged), 2)
+        self.assertTrue(all(u'HO friends error:' in msg for msg in logged))
 
 
 class TestClanPetCrewCollectors(unittest.TestCase):

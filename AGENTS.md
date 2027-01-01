@@ -1,7 +1,7 @@
 # Pravidla projektu — WoT_Mods (Monorepo)
 
 * **Profil autorství:** `public` (`nosmall`, `https://github.com/nosmall`, licence `MIT`).
-* **Monorepo struktura:** Každý `.wotmod` mod žije izolovaně v `mods/<mod_name>/` (`mod_meta.json`, `README.md`, `src/`, volitelné `res/`, `tests/`). Doporučené externí nástroje mimo `.wotmod` (např. `wot_antispy`) žijí izolovaně v `extras/<nazev>/`. Sdílený build modů běží přes `tools/build.py` (`--mod`, `--all`, `--new`).
+* **Monorepo struktura:** Každý `.wotmod` mod žije izolovaně v `mods/<mod_name>/` (`mod_meta.json`, `README.md`, `src/`, volitelné `res/`, `tests/`). Doporučené externí nástroje mimo `.wotmod` (např. `wot_antispy`, `wot_mods_manager`) žijí izolovaně v `extras/<nazev>/`. Sdílený build modů běží přes `tools/build.py` (`--mod`, `--all`, `--new`).
 * **Žádné kolize sdíleného kódu mezi `.wotmod`:** Nebalit sdílené helpery pod stejnou globální Python cestu do více `.wotmod` archivů (jinak by se vzájemně přepisovaly různými verzemi) — buď je vendorovat pod vlastní balíček modu, nebo vyčlenit jako samostatný knihovní `.wotmod`.
 * **Ochrana ostré instalace hry:** Nikdy neupravovat `<WOT_DIR>/res/`, `win64/`, `paths.xml`, `version.xml`, `*.pkg` ani cizí `.wotmod` balíčky. Nasazení provádět pouze zkopírováním vlastního `.wotmod` do `<WOT_DIR>/mods/<verze>/` při zavřené hře.
 * **Externí konfigurace:** Lokální cestu ke hře držet výhradně v `config.local.json` (ignorovaný v Gitu); verzovat pouze `config.example.json`.
@@ -9,7 +9,10 @@
 * **Verzování (Single Source of Truth & SemVer):**
   * Jediný zdroj pravdy pro `version` (`X.Y.Z`) a `verified_wot_version` (`A.B.C.D`) je `mods/<mod_name>/mod_meta.json`. **Nikdy** nepiš aktuální čísla verzí natvrdo do nadpisů README ani do docstringů zdrojového kódu.
   * Kdy co povýšit: `patch` (bugfix / oprava po WoT patchi), `minor` (nová funkce / nastavení), `major` (breaking změna), pouze `verified_wot_version` (nový WoT patch bez úpravy kódu modu).
-  * Změny verzí prováděj přes `python tools/bump_version.py <mod> patch|minor|major` nebo `python tools/check_compat.py --all --update-verified` (automaticky synchronizují tabulku v kořenovém `README.md`).
+  * Změny verzí prováděj přes `python tools/bump_version.py <mod|manager> patch|minor|major` nebo `python tools/check_compat.py --all --update-verified` (automaticky synchronizují tabulku v kořenovém `README.md`). Verze GUI Manageru (`Nosmall WoT Mods Manager`, release `Nosmall_WoT_Mods_Manager.zip`) žije v `extras/wot_mods_manager/manager_meta.json`, release pipeline generuje i `manifest.json` a `menu_dependencies.zip`.
+* **Synchronizace nastavení modů s GUI Managerem (povinné pravidlo):**
+  * Při každém přidání, přejmenování, změně výchozí hodnoty/limitu nebo odebrání klíče v `DEFAULT_CONFIG` jakéhokoli modu **musíš současně aktualizovat `mods/<mod_name>/config_schema.json`** (zdroj pravdy pro editor nastavení v `Nosmall WoT Mods Manager`, automaticky vkládaný do `manifest.json`).
+  * Shodu automaticky hlídá `python tools/bump_version.py --check-release` i `python -m unittest discover -s tools/tests -v` (fail-closed guard přes AST bez spouštění Python 2.7 kódu).
 * **GitHub Releases (úsporné CI):**
   * Běžné commity na `main` nespouštějí Docker CI ani release.
   * Nový jednotný Pack Release (`Latest`) se spouští commitem na `main` s prefixem `release:` (např. `release: Auto Collector v0.4.1` → automatický tag `wot-<ver>-rN`, nebo explicitně `release: vX.Y.Z ...`), případně ručně v `Actions → Build & Publish Release Pack`.

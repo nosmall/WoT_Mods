@@ -21,6 +21,16 @@ import zipfile
 from pathlib import Path
 
 from _common import DIST_DIR, MODS_DIR, ROOT, discover_mods, load_meta
+from _manifest import (
+    MENU_BUNDLE_ZIP_NAME,
+    build_manifest_dict,
+    load_manager_meta,
+    sha256_file,
+    verify_pe_executable,
+    write_manager_zip,
+    write_manifest,
+    write_menu_dependencies_zip,
+)
 
 DEPS_CONFIG_PATH = ROOT / 'tools' / 'release_deps.json'
 GITHUB_API_BASE = 'https://api.github.com/repos'
@@ -327,14 +337,6 @@ def build_wot_antispy_zip(deps_cfg, output_dir):
     return dest_zip
 
 
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with path.open('rb') as handle:
-        for chunk in iter(lambda: handle.read(65536), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def write_sha256sums(output_dir):
     files = sorted(
         p for p in output_dir.iterdir()
@@ -347,7 +349,16 @@ def write_sha256sums(output_dir):
     return sums_path
 
 
-def render_release_notes(tag, wot_ver, repo_slug, mods, menu_files, pack_zip_name, extra_zip_name):
+def render_release_notes(
+    tag,
+    wot_ver,
+    repo_slug,
+    mods,
+    menu_files,
+    pack_zip_name,
+    extra_zip_name,
+    manager_exe_name='',
+):
     mod_rows_cz = []
     mod_rows_en = []
     for m in mods:
@@ -381,6 +392,14 @@ def render_release_notes(tag, wot_ver, repo_slug, mods, menu_files, pack_zip_nam
         f"- **All mods + in-game menu (1 ZIP):** `{pack_zip_name}`\n"
         if pack_zip_name else ''
     )
+    manager_line_cz = (
+        f"- **Správce modů pro Windows (GUI, ZIP):** `{manager_exe_name}` — rozbal a spusť `Nosmall_WoT_Mods_Manager.exe` pro 1-click kontrolu aktualizací, instalaci, editor nastavení i bezpečnou odinstalaci ([dokumentace](https://github.com/{repo_slug}/blob/main/extras/wot_mods_manager/README.md)).\n"
+        if manager_exe_name else ''
+    )
+    manager_line_en = (
+        f"- **Windows Mods Manager (GUI, ZIP):** `{manager_exe_name}` — extract and run `Nosmall_WoT_Mods_Manager.exe` for 1-click update checks, installs, settings editor, and safe uninstalls ([docs](https://github.com/{repo_slug}/blob/main/extras/wot_mods_manager/README.md)).\n"
+        if manager_exe_name else ''
+    )
     extra_line_cz = (
         f"- **Doporučený doplněk mimo hru:** `{extra_zip_name}` — volitelný PowerShell nástroj pro omezení Wargaming telemetrie ([dokumentace](https://github.com/{repo_slug}/blob/main/extras/wot_antispy/README.md)).\n"
         if extra_zip_name else ''
@@ -393,6 +412,7 @@ def render_release_notes(tag, wot_ver, repo_slug, mods, menu_files, pack_zip_nam
     return (
         f'## Česky — Balík modů `{tag}` (ověřeno pro WoT `{wot_ver}`)\n\n'
         '### Co stáhnout?\n'
+        f'{manager_line_cz}'
         '- **Čistý `.wotmod`** — pokud už máš nainstalované `ModsSettingsAPI` + `ModsListAPI` (např. z modpacku) nebo upravuješ nastavení jen v `config.json`.\n'
         '- **`*_with_menu.zip`** — obsahuje náš mod **včetně herního menu** (`ModsSettingsAPI` + `ModsListAPI` + `OpenWG Gameface`). Stačí rozbalit všechny `.wotmod` soubory do `<WOT_DIR>/mods/<verze_hry>/`.\n'
         f'{pack_line_cz}'
@@ -403,6 +423,7 @@ def render_release_notes(tag, wot_ver, repo_slug, mods, menu_files, pack_zip_nam
         + '\n\n---\n\n'
         f'## English — Mod Pack `{tag}` (verified for WoT `{wot_ver}`)\n\n'
         '### What to download?\n'
+        f'{manager_line_en}'
         '- **Standalone `.wotmod`** — if you already have `ModsSettingsAPI` + `ModsListAPI` installed (e.g. from a modpack) or prefer editing `config.json` directly.\n'
         '- **`*_with_menu.zip`** — includes our mod **plus the optional in-game menu** (`ModsSettingsAPI` + `ModsListAPI` + `OpenWG Gameface`). Extract all `.wotmod` files into `<WOT_DIR>/mods/<game_version>/`.\n'
         f'{pack_line_en}'
@@ -430,6 +451,7 @@ def main():
         default=os.environ.get('GITHUB_REPOSITORY', 'nosmall/WoT_Mods'),
         help='GitHub owner/repo slug used for documentation links.',
     )
+    parser.add_argument('--manager-exe', default='', help='Optional path to compiled WoT_Mods_Manager.exe to bundle.')
     parser.add_argument('--skip-menu-download', action='store_true', help='Skip downloading upstream menu .wotmod files (offline test mode).')
     args = parser.parse_args()
 
@@ -468,6 +490,7 @@ def main():
         print(f'==> Staged standalone mod: {dst_wotmod.name}')
 
     menu_files = []
+    menu_zip_path = None
     pack_zip_name = ''
     if not args.skip_menu_download:
         cache_dir = DIST_DIR / '_upstream_menu_cache'
@@ -480,9 +503,47 @@ def main():
             write_bundle_zip(bundle_zip, [staged_path], menu_files, wot_ver)
         pack_zip_name = f'nosmall.wot_mods_pack_{tag}_with_menu.zip'
         write_bundle_zip(output_dir / pack_zip_name, own_paths, menu_files, wot_ver)
+        menu_zip_path = output_dir / MENU_BUNDLE_ZIP_NAME
+        write_menu_dependencies_zip(menu_zip_path, menu_files, render_third_party_notices(menu_files))
+        print(f'==> Created menu bundle: {menu_zip_path.name} ({menu_zip_path.stat().st_size} bytes)')
+
+    manager_meta = None
+    staged_manager_path = None
+    staged_manager_zip_path = None
+    manager_asset_name = ''
+    if args.manager_exe.strip():
+        src_exe = Path(args.manager_exe.strip()).resolve()
+        verify_pe_executable(src_exe)
+        manager_meta = load_manager_meta()
+        manager_asset_name = str(manager_meta['zip_name'])
+        staged_manager_path = src_exe
+        staged_manager_zip_path = output_dir / manager_asset_name
+        write_manager_zip(
+            staged_manager_zip_path,
+            src_exe,
+            str(manager_meta['version']),
+            repo_slug=args.repo_slug,
+        )
+        print(f'==> Packaged manager ZIP: {manager_asset_name} ({staged_manager_zip_path.stat().st_size} bytes)')
+    elif (ROOT / 'extras' / 'wot_mods_manager' / 'manager_meta.json').is_file():
+        manager_meta = load_manager_meta()
 
     extra_zip = build_wot_antispy_zip(deps_cfg, output_dir)
     extra_zip_name = extra_zip.name if extra_zip else ''
+    manifest_data = build_manifest_dict(
+        tag=tag,
+        wot_ver=wot_ver,
+        repo_slug=args.repo_slug,
+        mods=mods,
+        staged_mod_paths=own_paths,
+        menu_files=menu_files,
+        menu_zip_path=menu_zip_path,
+        manager_meta=manager_meta,
+        staged_manager_path=staged_manager_path,
+        staged_manager_zip_path=staged_manager_zip_path,
+    )
+    manifest_path = write_manifest(output_dir, manifest_data)
+    print(f'==> Wrote {manifest_path.name} ({manifest_path.stat().st_size} bytes)')
     write_sha256sums(output_dir)
 
     if args.notes_file:
@@ -496,6 +557,7 @@ def main():
             menu_files=menu_files,
             pack_zip_name=pack_zip_name,
             extra_zip_name=extra_zip_name,
+            manager_exe_name=manager_asset_name,
         )
         notes_path.write_text(notes_md, encoding='utf-8', newline='\n')
         print(f'==> Wrote release notes: {notes_path}')

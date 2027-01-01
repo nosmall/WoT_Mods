@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "sections": [
+    {
+      "id": "general",
+      "title_cs": "Obecné",
+      "title_en": "General",
+      "fields": [
+        {
+          "path": ["enabled"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Zapnout Auto Collector",
+          "label_en": "Enable Auto Collector",
+          "help_cs": "Hlavní vypínač celého modu.",
+          "help_en": "Master switch for the entire mod."
+        },
+        {
+          "path": ["language"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Jazyk zpráv ve hře",
+          "label_en": "In-game message language",
+          "help_cs": "auto = podle klienta WoT (cs -> CZ, jinak EN).",
+          "help_en": "auto = follow WoT client locale (cs -> CZ, else EN).",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "cs", "label_cs": "Čeština", "label_en": "Czech" },
+            { "value": "en", "label_cs": "Angličtina", "label_en": "English" }
+          ]
+        },
+        {
+          "path": ["debug_log"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Podrobné logování (debug_log)",
+          "label_en": "Debug logging (debug_log)",
+          "help_cs": "Zapisuje diagnostické údaje do python.log. Běžně nech vypnuté.",
+          "help_en": "Writes diagnostic entries to python.log. Normally keep off."
+        }
+      ]
+    },
+    {
+      "id": "collectors",
+      "title_cs": "Sběrače odměn",
+      "title_en": "Reward collectors",
+      "fields": [
+        {
+          "path": ["collectors", "clan_supply"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Klan — Mise turnusu",
+          "label_en": "Clan Supply — Tour of Duty",
+          "help_cs": "Vyzvedne hotové odměny bez nákupu etap.",
+          "help_en": "Claims completed rewards without buying stages.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "pet_synergy"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Mazlíček — denní synergie",
+          "label_en": "Pet — daily synergy",
+          "help_cs": "Pouze první denní klik synergie, nemění zvolený bonus.",
+          "help_en": "First daily synergy click only; never changes your bonus.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "crew_post_progression"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Post-progrese posádky",
+          "label_en": "Crew post-progression",
+          "help_cs": "Vyzvedne bezplatný výcvikový manuál z přebytečných XP.",
+          "help_en": "Claims free universal training manuals from excess crew XP.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "ho_resources"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Holiday Ops — suroviny",
+          "label_en": "Holiday Ops — resources",
+          "help_cs": "Denní sběr surovin ze saní/rolby.",
+          "help_en": "Daily resource collection from the Holiday Ops machine.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "ho_piggy_bank"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Holiday Ops — měšec",
+          "label_en": "Holiday Ops — piggy bank",
+          "help_cs": "Výběr hotových odměn z Měšce.",
+          "help_en": "Claims ready rewards from the Piggy Bank.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "ho_sacks"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Holiday Ops — pytle zdarma",
+          "label_en": "Holiday Ops — free sacks",
+          "help_cs": "Otevírá jen vlastněné bezplatné pytle (nikdy velké lootboxy).",
+          "help_en": "Opens owned free sacks only (never large lootboxes).",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["ho_sacks_only_level1"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Otevírat pouze pytle úrovně 1",
+          "label_en": "Open level 1 sacks only",
+          "help_cs": "Omezí ho_sacks jen na základní pytle (hoSackLevel1).",
+          "help_en": "Restricts ho_sacks to basic level 1 sacks (hoSackLevel1)."
+        },
+        {
+          "path": ["collectors", "ho_friends"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Holiday Ops — přátelé",
+          "label_en": "Holiday Ops — friends",
+          "help_cs": "Sesbírá zdroje u nejlepších přátel a vrátí se do tvého hangáru.",
+          "help_en": "Collects resources from best friends and returns to your hangar.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "ho_gift_machine"],
+          "type": "select",
+          "default": "off",
+          "label_cs": "Holiday Ops — dárkový automat",
+          "label_en": "Holiday Ops — gift machine",
+          "help_cs": "Výchozí vypnuto. Protáčí jen již vlastněné žetony, nic nekupuje.",
+          "help_en": "Off by default. Spins owned tokens only; never buys tokens.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "advent_calendar"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Adventní kalendář",
+          "label_en": "Advent calendar",
+          "help_cs": "Pouze bezplatná dnešní/včerejší okénka (ne placená).",
+          "help_en": "Free today/yesterday doors only (never paid catch-ups).",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        },
+        {
+          "path": ["collectors", "grinch_progression"],
+          "type": "select",
+          "default": "auto",
+          "label_cs": "Zimní nájezd (Grinch Progression)",
+          "label_en": "Winter Raid (Grinch Progression)",
+          "help_cs": "Vyzvedne odemčené bezplatné kroky postupu.",
+          "help_en": "Claims unlocked free progression stages.",
+          "options": [
+            { "value": "auto", "label_cs": "Automaticky", "label_en": "Auto" },
+            { "value": "notify", "label_cs": "Notifikace", "label_en": "Notify" },
+            { "value": "off", "label_cs": "Vypnuto", "label_en": "Off" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title_cs": "Notifikace",
+      "title_en": "Notifications",
+      "fields": [
+        {
+          "path": ["notify_on_startup"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Stavová karta po přihlášení",
+          "label_en": "Startup status card",
+          "help_cs": "Zobrazí 1 kompaktní kartu po prvním vstupu do garáže.",
+          "help_en": "Shows one compact status card on first garage entry."
+        },
+        {
+          "path": ["startup_show_inactive"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Zobrazit i neaktivní sběrače",
+          "label_en": "Show inactive collectors",
+          "help_cs": "Ve startovací kartě zobrazí i mimo-sezónní sběrače.",
+          "help_en": "Lists off-season/inactive collectors in the startup card."
+        },
+        {
+          "path": ["notify_on_auto_collect"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Souhrn po automatickém sběru",
+          "label_en": "Auto-collect summary",
+          "help_cs": "Pošle jednu zprávu po automatickém sběru po bitvě.",
+          "help_en": "Sends a summary message after post-battle auto-collection."
+        },
+        {
+          "path": ["notify_interactive"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Interaktivní karta s tlačítky",
+          "label_en": "Interactive notification buttons",
+          "help_cs": "Povolí akční tlačítka pro sběrače v režimu notify.",
+          "help_en": "Enables action buttons for collectors set to notify mode."
+        },
+        {
+          "path": ["notify_reminders"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Hlavní vypínač připomínek",
+          "label_en": "Enable read-only reminders",
+          "help_cs": "Pouze informační upozornění bez automatického klikání.",
+          "help_en": "Read-only alerts for rewards requiring manual choice."
+        }
+      ]
+    },
+    {
+      "id": "reminders",
+      "title_cs": "Připomínky (jen informativní)",
+      "title_en": "Read-only reminders",
+      "fields": [
+        {
+          "path": ["reminders", "battle_pass_choice"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Battle Pass — nevybrané odměny",
+          "label_en": "Battle Pass — unchosen rewards",
+          "help_cs": "Upozorní na odměny vyžadující ruční volbu.",
+          "help_en": "Reminds you about rewards needing manual selection."
+        },
+        {
+          "path": ["reminders", "seniority_awards"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Zasloužená odměna",
+          "label_en": "Well-deserved reward",
+          "help_cs": "Upozorní na nevyzvednutou odměnu nebo zbylé žetony.",
+          "help_en": "Reminds you about unclaimed rewards or unused tokens."
+        },
+        {
+          "path": ["reminders", "ho_gift_machine"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Holiday Ops — žetony do automatu",
+          "label_en": "Holiday Ops — gift machine tokens",
+          "help_cs": "Upozorní na žetony, pokud sběrač ho_gift_machine je vypnutý.",
+          "help_en": "Alerts on spare tokens when ho_gift_machine collector is off."
+        },
+        {
+          "path": ["reminders", "personal_missions"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Osobní mise",
+          "label_en": "Personal missions",
+          "help_cs": "Upozorní na dokončené mise čekající na ruční výběr.",
+          "help_en": "Reminds you about completed missions awaiting manual claim."
+        }
+      ]
+    },
+    {
+      "id": "timing",
+      "title_cs": "Časování",
+      "title_en": "Timing",
+      "fields": [
+        {
+          "path": ["initial_delay_sec"],
+          "type": "number",
+          "default": 2.5,
+          "min": 0.5,
+          "max": 30.0,
+          "step": 0.5,
+          "unit": "s",
+          "label_cs": "Počáteční zpoždění po načtení garáže",
+          "label_en": "Initial delay after garage load",
+          "help_cs": "Rozsah 0.5–30.0 s.",
+          "help_en": "Range 0.5–30.0 s."
+        },
+        {
+          "path": ["step_delay_sec"],
+          "type": "number",
+          "default": 1.0,
+          "min": 0.5,
+          "max": 15.0,
+          "step": 0.5,
+          "unit": "s",
+          "label_cs": "Pauza mezi požadavky",
+          "label_en": "Delay between server requests",
+          "help_cs": "Rozsah 0.5–15.0 s.",
+          "help_en": "Range 0.5–15.0 s."
+        },
+        {
+          "path": ["friend_step_delay_sec"],
+          "type": "number",
+          "default": 1.5,
+          "min": 0.5,
+          "max": 15.0,
+          "step": 0.5,
+          "unit": "s",
+          "label_cs": "Pauza mezi přáteli",
+          "label_en": "Delay between friend hangars",
+          "help_cs": "Rozsah 0.5–15.0 s.",
+          "help_en": "Range 0.5–15.0 s."
+        },
+        {
+          "path": ["error_cooldown_sec"],
+          "type": "number",
+          "default": 300.0,
+          "min": 30.0,
+          "max": 3600.0,
+          "step": 30.0,
+          "unit": "s",
+          "label_cs": "Pauza po chybě sběrače",
+          "label_en": "Cooldown after collector error",
+          "help_cs": "Rozsah 30–3600 s.",
+          "help_en": "Range 30–3600 s."
+        }
+      ]
+    }
+  ]
+}

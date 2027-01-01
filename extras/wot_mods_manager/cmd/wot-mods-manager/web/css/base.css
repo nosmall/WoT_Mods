@@ -1,0 +1,138 @@
+:root {
+  --bg: #111317;
+  --surface: #1b1f27;
+  --surface-elevated: #222732;
+  --surface-hover: #262c38;
+  --border: #2d333f;
+  --border-subtle: rgba(45, 51, 63, 0.72);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --muted-dim: #6b7280;
+  --accent: #f59e0b;
+  --accent-strong: #ea580c;
+  --accent-hover: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(245, 158, 11, 0.42);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.13);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.13);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.14);
+  --blue: #60a5fa;
+  --blue-soft: rgba(96, 165, 250, 0.13);
+  --radius: 12px;
+  --font-mono: Consolas, ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  user-select: none;
+}
+
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.ic { width: 15px; height: 15px; flex-shrink: 0; display: block; }
+.ic-sm { width: 14px; height: 14px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.hidden { display: none !important; }
+.copy-fallback { position: fixed; left: -9999px; top: 0; opacity: 0; pointer-events: none; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 10px 14px 12px;
+  gap: 9px;
+  overflow: hidden;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.icon-btn-sm { width: 26px; height: 26px; border-radius: 7px; }
+.icon-btn-xs { width: 24px; height: 24px; border-radius: 6px; background: transparent; border-color: transparent; }
+.icon-btn:hover:not(:disabled) { background: var(--surface-hover); border-color: #424a59; color: var(--text); }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
+
+#refreshBtn.spinning .ic { animation: spin 0.7s linear infinite; }
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid rgba(245, 158, 11, 0.72);
+  outline-offset: 1px;
+}
+
+.banner {
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 12.2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: text;
+}
+.banner-main { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.banner-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+.banner-update {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(234, 88, 12, 0.14));
+  border: 1px solid var(--accent-border);
+  color: #fde68a;
+}
+.banner-error {
+  background: var(--red-soft);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+.banner-busy {
+  justify-content: flex-start;
+  background: var(--blue-soft);
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  color: #dbeafe;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(219, 234, 254, 0.28);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.mods-list::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar,
+.msg-pre::-webkit-scrollbar { width: 6px; }
+.mods-list::-webkit-scrollbar-track,
+.modal-body::-webkit-scrollbar-track,
+.msg-pre::-webkit-scrollbar-track { background: transparent; }
+.mods-list::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb,
+.msg-pre::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.24); border-radius: 999px; }
+.mods-list::-webkit-scrollbar-thumb:hover,
+.modal-body::-webkit-scrollbar-thumb:hover,
+.msg-pre::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.42); }

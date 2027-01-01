@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="wot-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111317"/>
+      <stop offset="100%" stop-color="#1B1F27"/>
+    </linearGradient>
+    <linearGradient id="wot-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#wot-bg)" stroke="#2D333F" stroke-width="6"/>
+  <path d="M128 34 L208 68 L208 134 C208 180 174 210 128 224 C82 210 48 180 48 134 L48 68 Z" fill="#222732" stroke="url(#wot-amber)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M128 68 L172 90 L172 138 L128 160 L84 138 L84 90 Z" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M128 84 L128 138" stroke="#F3F4F6" stroke-width="14" stroke-linecap="round"/>
+  <path d="M104 118 L128 142 L152 118" fill="none" stroke="#F3F4F6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M98 184 L158 184" stroke="url(#wot-amber)" stroke-width="12" stroke-linecap="round"/>
+</svg>

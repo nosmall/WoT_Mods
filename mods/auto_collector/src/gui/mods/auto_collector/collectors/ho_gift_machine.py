@@ -222,7 +222,11 @@ class HolidayOpsGiftMachineCollector(BaseCollector):
             elif count and errors:
                 callback(
                     self._ok(
-                        self._tr('ok.ho_gift_machine_partial', ok=count, err=len(errors))
+                        self._tr(
+                            'ok.ho_gift_machine_partial',
+                            ok=count,
+                            err_text=self._fmt_err_count(len(errors)),
+                        )
                     )
                 )
             elif errors:

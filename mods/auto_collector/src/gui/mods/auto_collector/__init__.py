@@ -11,6 +11,8 @@ except ImportError:
 
 LOG_PREFIX = str('[AutoCollector]')
 CONFIG_PATH = str('mods/configs/nosmall/auto_collector/config.json')
+LEGACY_CONFIG_PATH = u'mods/configs/nosmall/auto_collector/config.json'
+CONFIG_SUBPATH = (u'mods', u'nosmall', u'auto_collector', u'config.json')
 
 
 def safe_log(message):
@@ -67,8 +69,9 @@ DEFAULT_CONFIG = {
         '_info': (
             'Konfigurace modu Auto Collector (při použití volitelného ModsSettingsAPI '
             'lze měnit živě ve hře, jinak po ruční úpravě restartuj hru). '
-            'Soubor žije v mods/configs/nosmall/auto_collector/config.json mimo .wotmod '
-            'a přežije aktualizaci modu i patche hry.'
+            'Soubor žije v %APPDATA%\\Wargaming.net\\WorldOfTanks\\mods\\nosmall\\auto_collector\\config.json '
+            'mimo složku mods/ hry a přežije smazání/reinstalaci modů i patche '
+            '(při prvním spuštění se automaticky přenese ze staré cesty mods/configs/nosmall/auto_collector/config.json).'
         ),
         'enabled': 'Hlavní vypínač celého modu (true = zapnuto, false = vypnuto).',
         'language': 'Jazyk zpráv: "auto" (dle klienta WoT: cs -> CZ, jinak EN), "cs", nebo "en".',

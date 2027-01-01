@@ -138,21 +138,21 @@ STRINGS = {
         'ok.advent_single': u'Adventní kalendář — den {days}',
         'ok.advent_multi': u'Adventní kalendář — dny {days}',
         'ok.advent_all': u'Adventní kalendář — dny {days}',
-        'ok.advent_partial': u'Advent — {days} ok, {err} chyb',
+        'ok.advent_partial': u'Advent — {days} ok, {err_text}',
         'ok.ho_resources': u'Zdroje — sebráno',
         'ok.ho_piggy_bank': u'Měšec — vybráno ({count})',
         'ok.clan_supply': u'Klan (Turnus) — vybráno ({count})',
         'ok.pet_synergy': u'Pes (synergie) — sebráno',
         'ok.ho_friends_all': u'Přátelé — sebráno ({count})',
-        'ok.ho_friends_partial': u'Přátelé — {ok} ok, {err} chyb',
+        'ok.ho_friends_partial': u'Přátelé — {ok} ok, {err_text}',
         'ok.ho_gift_machine_all': u'Dárkový automat — točeno ({count})',
-        'ok.ho_gift_machine_partial': u'Automat — {ok} ok, {err} chyb',
+        'ok.ho_gift_machine_partial': u'Automat — {ok} ok, {err_text}',
         'ok.crew_one': u'Posádka — 1 manuál',
         'ok.crew_more': u'Posádka — 1 manuál (zb. {remaining})',
         'ok.grinch_all': u'Zimní nájezd — vybráno ({count})',
-        'ok.grinch_partial': u'Zimní nájezd — {ok} ok, {err} chyb',
+        'ok.grinch_partial': u'Zimní nájezd — {ok} ok, {err_text}',
         'ok.ho_sacks_all': u'Pytle zdarma — otevřeno ({count})',
-        'ok.ho_sacks_partial': u'Pytle — {ok} ok, {err} chyb',
+        'ok.ho_sacks_partial': u'Pytle — {ok} ok, {err_text}',
     },
     'en': {
         'label.advent_calendar': u'Advent Calendar',
@@ -284,21 +284,21 @@ STRINGS = {
         'ok.advent_single': u'Advent Calendar — day {days}',
         'ok.advent_multi': u'Advent Calendar — days {days}',
         'ok.advent_all': u'Advent Calendar — days {days}',
-        'ok.advent_partial': u'Advent — {days} ok, {err} err',
+        'ok.advent_partial': u'Advent — {days} ok, {err_text}',
         'ok.ho_resources': u'Resources — collected',
         'ok.ho_piggy_bank': u'Piggy Bank — claimed ({count})',
         'ok.clan_supply': u'Clan (Tour) — claimed ({count})',
         'ok.pet_synergy': u'Pet (synergy) — collected',
         'ok.ho_friends_all': u'Friends — collected ({count})',
-        'ok.ho_friends_partial': u'Friends — {ok} ok, {err} err',
+        'ok.ho_friends_partial': u'Friends — {ok} ok, {err_text}',
         'ok.ho_gift_machine_all': u'Gift Machine — spun ({count})',
-        'ok.ho_gift_machine_partial': u'Gift Machine — {ok} ok, {err} err',
+        'ok.ho_gift_machine_partial': u'Gift Machine — {ok} ok, {err_text}',
         'ok.crew_one': u'Crew — 1 manual',
         'ok.crew_more': u'Crew — 1 manual ({remaining} left)',
         'ok.grinch_all': u'Winter Raid — claimed ({count})',
-        'ok.grinch_partial': u'Winter Raid — {ok} ok, {err} err',
+        'ok.grinch_partial': u'Winter Raid — {ok} ok, {err_text}',
         'ok.ho_sacks_all': u'Free sacks — opened ({count})',
-        'ok.ho_sacks_partial': u'Free sacks — {ok} ok, {err} err',
+        'ok.ho_sacks_partial': u'Free sacks — {ok} ok, {err_text}',
     },
 }
 
@@ -324,6 +324,22 @@ def resolve_language(config_lang, client_lang_fn=None):
     if isinstance(code, basestring) and str(code).strip().lower().startswith('cs'):
         return 'cs'
     return DEFAULT_LANGUAGE
+
+
+def format_error_count(lang, count):
+    """Format compact localized error count (Czech pluralization: chyba/chyby/chyb)."""
+    try:
+        n = max(0, int(count))
+    except (TypeError, ValueError):
+        n = 0
+    lang_key = str(lang).strip().lower() if isinstance(lang, basestring) else DEFAULT_LANGUAGE
+    if lang_key == 'cs':
+        if n == 1:
+            return u'1 chyba'
+        if 2 <= n <= 4:
+            return u'%d chyby' % n
+        return u'%d chyb' % n
+    return u'%d err' % n
 
 
 def tr(lang, key, **kwargs):

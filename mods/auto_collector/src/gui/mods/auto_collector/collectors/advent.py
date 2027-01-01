@@ -131,7 +131,7 @@ class AdventCalendarCollector(BaseCollector):
                         self._tr(
                             'ok.advent_partial',
                             days=days_txt,
-                            err=len(errors),
+                            err_text=self._fmt_err_count(len(errors)),
                         )
                     )
                 )

@@ -28,7 +28,8 @@ from auto_collector.core import (
     parse_notification_action,
     plan_scan_actions,
 )
-from auto_collector.i18n import STRINGS, resolve_language, tr
+from auto_collector.config_io import load_config, resolve_config_path
+from auto_collector.i18n import STRINGS, format_error_count, resolve_language, tr
 
 
 class TestConfigValidation(unittest.TestCase):
@@ -296,57 +297,67 @@ class TestNotificationsAndActions(unittest.TestCase):
         import re
 
         tag_re = re.compile(r'<[^>]+>')
-        sample_kwargs = {
-            'count': 99,
-            'ok': 9,
-            'err': 2,
-            'remaining': 99,
-            'days': u'30, 31',
-        }
         forbidden_glyphs = (u'●', u'○', u'✕')
 
         for lang in ('cs', 'en'):
             table = STRINGS[lang]
-            lines = []
-            for key, tmpl in table.items():
-                if key.startswith('tree.'):
-                    # Worst-case startup tree line (2 leading spaces + bullet + inactive label).
-                    lines.append((key, u'  • %s — %s' % (tmpl, tr(lang, 'status.inactive'))))
-                    # Worst-case interactive multi line with [Collect] link.
-                    lines.append(
-                        (
-                            key + ':interactive',
-                            u'• %s (2) %s' % (tmpl, tr(lang, 'btn.collect_inline')),
+            for err_count in (1, 2, 5):
+                sample_kwargs = {
+                    'count': 99,
+                    'ok': 9,
+                    'err_text': format_error_count(lang, err_count),
+                    'remaining': 99,
+                    'days': u'30, 31',
+                }
+                lines = []
+                for key, tmpl in table.items():
+                    if key.startswith('tree.'):
+                        # Worst-case startup tree line (2 leading spaces + bullet + inactive label).
+                        lines.append((key, u'  • %s — %s' % (tmpl, tr(lang, 'status.inactive'))))
+                        # Worst-case interactive multi line with [Collect] link.
+                        lines.append(
+                            (
+                                key + ':interactive',
+                                u'• %s (2) %s' % (tmpl, tr(lang, 'btn.collect_inline')),
+                            )
                         )
-                    )
-                elif key.startswith('ok.'):
-                    rendered = tmpl.format(**sample_kwargs)
-                    lines.append((key, u'• %s' % rendered))
-                elif key.startswith('reminder.'):
-                    rendered = tmpl.format(**sample_kwargs)
-                    lines.append((key, u'• %s' % rendered))
-                elif key in ('manual.nothing_found', 'summary.collected', 'summary.failed'):
-                    lines.append((key, tmpl))
+                    elif key.startswith('ok.'):
+                        rendered = tmpl.format(**sample_kwargs)
+                        lines.append((key, u'• %s' % rendered))
+                    elif key.startswith('reminder.'):
+                        rendered = tmpl.format(**sample_kwargs)
+                        lines.append((key, u'• %s' % rendered))
+                    elif key in ('manual.nothing_found', 'summary.collected', 'summary.failed'):
+                        lines.append((key, tmpl))
 
-            for key, raw_line in lines:
-                plain = tag_re.sub(u'', raw_line)
-                self.assertLessEqual(
-                    len(plain),
-                    35,
-                    '[%s] %s exceeds 35 chars (%d): %s' % (lang, key, len(plain), plain),
-                )
-                self.assertNotIn(
-                    u':',
-                    plain,
-                    '[%s] %s must not contain colon: %s' % (lang, key, plain),
-                )
-                self.assertLessEqual(
-                    plain.count(u'—'),
-                    1,
-                    '[%s] %s has multiple em-dashes: %s' % (lang, key, plain),
-                )
-                for glyph in forbidden_glyphs:
-                    self.assertNotIn(glyph, plain, '[%s] %s contains broken glyph' % (lang, key))
+                for key, raw_line in lines:
+                    plain = tag_re.sub(u'', raw_line)
+                    self.assertLessEqual(
+                        len(plain),
+                        35,
+                        '[%s] %s exceeds 35 chars (%d): %s' % (lang, key, len(plain), plain),
+                    )
+                    self.assertNotIn(
+                        u':',
+                        plain,
+                        '[%s] %s must not contain colon: %s' % (lang, key, plain),
+                    )
+                    self.assertLessEqual(
+                        plain.count(u'—'),
+                        1,
+                        '[%s] %s has multiple em-dashes: %s' % (lang, key, plain),
+                    )
+                    for glyph in forbidden_glyphs:
+                        self.assertNotIn(glyph, plain, '[%s] %s contains broken glyph' % (lang, key))
+
+    def test_format_error_count_pluralization(self):
+        self.assertEqual(format_error_count('cs', 1), u'1 chyba')
+        self.assertEqual(format_error_count('cs', 2), u'2 chyby')
+        self.assertEqual(format_error_count('cs', 4), u'4 chyby')
+        self.assertEqual(format_error_count('cs', 5), u'5 chyb')
+        self.assertEqual(format_error_count('cs', 0), u'0 chyb')
+        self.assertEqual(format_error_count('en', 1), u'1 err')
+        self.assertEqual(format_error_count('en', 3), u'3 err')
 
     def test_safe_log_handles_czech_unicode_without_error(self):
         import StringIO
@@ -364,6 +375,51 @@ class TestNotificationsAndActions(unittest.TestCase):
         self.assertIn(u'Adventní kalendář — Měšec'.encode('utf-8'), out)
         self.assertIn('plain ascii message', out)
         self.assertIn('12345', out)
+
+
+class TestConfigPathAndMigration(unittest.TestCase):
+    def test_resolve_config_path_unicode_and_fallback(self):
+        prefs_utf8 = u'/tmp/Jiří/Wargaming.net/WorldOfTanks/preferences.xml'.encode('utf-8')
+        resolved = resolve_config_path(prefs_path_fn=lambda: prefs_utf8, fallback_path=u'fallback.json')
+        self.assertIsInstance(resolved, unicode)
+        self.assertTrue(resolved.endswith(os.path.join(u'mods', u'nosmall', u'auto_collector', u'config.json')))
+        self.assertIn(u'Jiří', resolved)
+
+        def boom():
+            raise RuntimeError('no prefs')
+
+        self.assertEqual(resolve_config_path(prefs_path_fn=boom, fallback_path=u'fallback.json'), u'fallback.json')
+        self.assertEqual(resolve_config_path(prefs_path_fn=lambda: None, fallback_path=u'fallback.json'), u'fallback.json')
+
+    def test_migrates_legacy_config_once_without_overwriting_primary(self):
+        import io
+        import json
+        import shutil
+        import tempfile
+
+        tmpdir = tempfile.mkdtemp()
+        try:
+            legacy = os.path.join(tmpdir, 'legacy', 'config.json')
+            primary = os.path.join(tmpdir, 'appdata', 'config.json')
+            os.makedirs(os.path.dirname(legacy))
+            with io.open(legacy, 'w', encoding='utf-8') as fh:
+                fh.write(u'{"debug_log": true, "collectors": {"ho_gift_machine": "auto"}}\n')
+
+            logs = []
+            cfg = load_config(primary, logger=logs.append, legacy_path=legacy)
+            self.assertTrue(os.path.isfile(primary))
+            self.assertTrue(cfg['debug_log'])
+            self.assertEqual(cfg['collectors']['ho_gift_machine'], 'auto')
+            self.assertTrue(any(u'Migrated config from legacy path' in m for m in logs))
+
+            # Subsequent load keeps primary even if legacy changes.
+            with io.open(legacy, 'w', encoding='utf-8') as fh:
+                fh.write(u'{"debug_log": false, "collectors": {"ho_gift_machine": "off"}}\n')
+            cfg2 = load_config(primary, logger=logs.append, legacy_path=legacy)
+            self.assertTrue(cfg2['debug_log'])
+            self.assertEqual(cfg2['collectors']['ho_gift_machine'], 'auto')
+        finally:
+            shutil.rmtree(tmpdir)
 
 
 if __name__ == '__main__':

@@ -128,7 +128,7 @@ class GrinchProgressionCollector(BaseCollector):
                         self._tr(
                             'ok.grinch_partial',
                             ok=len(claimed),
-                            err=len(errors),
+                            err_text=self._fmt_err_count(len(errors)),
                         )
                     )
                 )

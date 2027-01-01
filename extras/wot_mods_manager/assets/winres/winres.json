@@ -1,0 +1,30 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": {
+      "0000": "../manager.ico"
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "1.0.0.0",
+          "product_version": "1.0.0.0"
+        },
+        "info": {
+          "0409": {
+            "Comments": "https://github.com/nosmall/WoT_Mods",
+            "CompanyName": "nosmall",
+            "FileDescription": "Nosmall WoT Mods Manager",
+            "FileVersion": "1.0.0",
+            "InternalName": "Nosmall_WoT_Mods_Manager",
+            "LegalCopyright": "Copyright (c) nosmall (MIT) - https://github.com/nosmall/WoT_Mods",
+            "OriginalFilename": "Nosmall_WoT_Mods_Manager.exe",
+            "ProductName": "Nosmall WoT Mods Manager",
+            "ProductVersion": "1.0.0"
+          }
+        }
+      }
+    }
+  }
+}

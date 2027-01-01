@@ -209,6 +209,9 @@ def package_wotmod(mod_name, mod_dir, meta, pyc_root, pycs):
 
     with zipfile.ZipFile(archive_path, mode='w', compression=zipfile.ZIP_STORED) as zf:
         zf.writestr('meta.xml', meta_xml)
+        config_schema_path = mod_dir / 'config_schema.json'
+        if config_schema_path.is_file():
+            zf.writestr('config_schema.json', config_schema_path.read_bytes())
         seen_dirs = set()
 
         def ensure_dir(rel_dir):

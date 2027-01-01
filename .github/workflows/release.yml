@@ -52,7 +52,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Guard mod version bumps and README sync
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: extras/wot_mods_manager/go.sum
+
+      - name: Guard mod and manager version bumps and README sync
         env:
           ALLOW_UNCHANGED: ${{ inputs.allow_unchanged_version || false }}
         run: |
@@ -61,6 +67,26 @@ jobs:
           else
             python3 tools/bump_version.py --check-release
           fi
+
+      - name: Run Python release tooling unit tests
+        run: python3 -m unittest discover -s tools/tests -v
+
+      - name: Test & cross-compile Nosmall WoT Mods Manager (Go -> windows/amd64)
+        working-directory: extras/wot_mods_manager
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+          MGR_VER=$(python3 -c "import json; print(json.load(open('manager_meta.json'))['version'])")
+          MGR_ASSET=$(python3 -c "import json; print(json.load(open('manager_meta.json'))['asset_name'])")
+          BUILD_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          SHORT_SHA="${GITHUB_SHA::7}"
+          mkdir -p ../../dist
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build \
+            -trimpath -buildvcs=false \
+            -ldflags="-s -w -buildid= -H=windowsgui -X main.guiVersion=${MGR_VER} -X main.guiBuildCommit=${SHORT_SHA} -X main.guiBuildDate=${BUILD_DATE}" \
+            -o "../../dist/${MGR_ASSET}" \
+            ./cmd/wot-mods-manager
 
       - name: Resolve release tag and title
         id: meta
@@ -101,12 +127,13 @@ jobs:
             Write-Host "PowerShell syntax OK: $f"
           }
 
-      - name: Bundle standalone .wotmod, *_with_menu.zip, pack ZIP, and WoT_AntiSpy.zip
+      - name: Bundle standalone .wotmod, *_with_menu.zip, pack ZIP, manifest.json, manager ZIP, and WoT_AntiSpy.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 tools/package_release.py \
             --tag "${{ steps.meta.outputs.tag }}" \
+            --manager-exe dist/Nosmall_WoT_Mods_Manager.exe \
             --output-dir dist/release \
             --notes-file dist/release_notes.md
 

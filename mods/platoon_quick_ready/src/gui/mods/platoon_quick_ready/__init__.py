@@ -10,12 +10,31 @@ except ImportError:
     MOD_VERSION = str('dev')
 LOG_PREFIX = str('[PlatoonQuickReady]')
 CONFIG_PATH = str('mods/configs/nosmall/platoon_quick_ready/config.json')
+LEGACY_CONFIG_PATH = u'mods/configs/nosmall/platoon_quick_ready/config.json'
+CONFIG_SUBPATH = (u'mods', u'nosmall', u'platoon_quick_ready', u'config.json')
+
+
+def safe_log(message):
+    """Print log lines as UTF-8 bytes so Python 2.7 never raises UnicodeEncodeError."""
+    if isinstance(message, unicode):
+        safe_msg = message.encode('utf-8', 'replace')
+    elif isinstance(message, str):
+        safe_msg = message
+    else:
+        try:
+            safe_msg = str(message)
+        except Exception:
+            safe_msg = repr(message)
+    print(str('%s %s') % (LOG_PREFIX, safe_msg))
 
 DEFAULT_CONFIG = {
     '_comments': {
         '_info': (
             'Konfigurace modu Platoon Quick Ready (při použití volitelného ModsSettingsAPI '
-            'lze měnit živě ve hře, jinak po ruční úpravě restartuj hru).'
+            'lze měnit živě ve hře, jinak po ruční úpravě restartuj hru). '
+            'Soubor žije v %APPDATA%\\Wargaming.net\\WorldOfTanks\\mods\\nosmall\\platoon_quick_ready\\config.json '
+            'mimo složku mods/ hry a přežije smazání/reinstalaci modů i patche '
+            '(při prvním spuštění se automaticky přenese ze staré cesty mods/configs/nosmall/platoon_quick_ready/config.json).'
         ),
         'enabled': 'Hlavní vypínač celého modu (true = zapnuto, false = vypnuto).',
         'debug_log': 'Podrobné diagnostické logování do game.log (true/false; běžně nech false).',

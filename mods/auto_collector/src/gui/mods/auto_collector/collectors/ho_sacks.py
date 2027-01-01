@@ -162,7 +162,7 @@ class HolidayOpsSacksCollector(BaseCollector):
                         self._tr(
                             'ok.ho_sacks_partial',
                             ok=count,
-                            err=len(errors),
+                            err_text=self._fmt_err_count(len(errors)),
                         )
                     )
                 )

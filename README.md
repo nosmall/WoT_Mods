@@ -15,6 +15,7 @@ Monorepo open-source garážových modů pro **World of Tanks** (kompilace do Py
 
 Hotové balíčky najdeš na stránce **[Latest Release](https://github.com/nosmall/WoT_Mods/releases/latest)**:
 
+* **`Nosmall_WoT_Mods_Manager.zip`** — volitelný přenosný Windows GUI správce (rozbal do zapisovatelné složky a spusť `Nosmall_WoT_Mods_Manager.exe` pro 1-click kontrolu aktualizací, instalaci, editor nastavení i bezpečnou odinstalaci).
 * **Čistý `.wotmod`** (`nosmall.<mod>_<verze>.wotmod`) — pokud už máš nainstalované `ModsSettingsAPI` + `ModsListAPI` (např. z modpacku) nebo upravuješ nastavení přes `config.json`.
 * **`*_with_menu.zip`** — obsahuje vybraný mod **včetně volitelného herního menu** (`ModsSettingsAPI` + `ModsListAPI` + `OpenWG Gameface`) a návodu.
 * **`nosmall.wot_mods_pack_*_with_menu.zip`** — všechny naše mody + herní menu v jednom ZIPu.
@@ -26,13 +27,14 @@ Hotové balíčky najdeš na stránce **[Latest Release](https://github.com/nosm
 
 | Mod | Verze | WoT | Funkce | Dokumentace |
 | --- | --- | --- | --- | --- |
-| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.3.1` | `2.4.2.2` | Auto-open okna čety po bitvě (B), garážová klávesová zkratka (C), volitelné chytré horní tlačítko `BITVA!` / `Připraven!` (A) a volitelné nastavení v `ModsSettingsAPI` (`Mod configurator`). | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
-| **Auto Collector** (`auto_collector`) | `0.4.0` | `2.4.2.2` | Bezpečný sběr bezplatných odměn (klanové Mise turnusu, synergie psa, post-progrese posádky, Holiday Ops zdroje/měšec/pytle zdarma/přátelé, advent zdarma, Zimní nájezd) s přehledným stromem, read-only připomínkami ručního výběru, volitelným `ModsSettingsAPI` a přísným zákazem velkých lootboxů. | [README (CZ/EN)](mods/auto_collector/README.md) |
+| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.3.2` | `2.4.2.2` | Auto-open okna čety po bitvě (B), garážová klávesová zkratka (C), volitelné chytré horní tlačítko `BITVA!` / `Připraven!` (A) a volitelné nastavení v `ModsSettingsAPI` (`Mod configurator`). | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
+| **Auto Collector** (`auto_collector`) | `0.4.1` | `2.4.2.2` | Bezpečný sběr bezplatných odměn (klanové Mise turnusu, synergie psa, post-progrese posádky, Holiday Ops zdroje/měšec/pytle zdarma/přátelé, advent zdarma, Zimní nájezd) s přehledným stromem, read-only připomínkami ručního výběru, volitelným `ModsSettingsAPI` a přísným zákazem velkých lootboxů. | [README (CZ/EN)](mods/auto_collector/README.md) |
 
 ### Doporučená rozšíření (mimo `.wotmod`)
 
 | Nástroj | Účel | Dokumentace |
 | --- | --- | --- |
+| **Nosmall WoT Mods Manager** (`extras/wot_mods_manager`) | Přenosný Windows GUI nástroj (Go + WebView2) pro kontrolu aktualizací, instalaci/aktualizaci `.wotmod` i volitelného herního menu, úpravu nastavení modů, bezpečnou odinstalaci, úklid starých složek a 1-click self-update přes GitHub Releases (`manifest.json`). | [Návod (CZ/EN)](extras/wot_mods_manager/README.md) |
 | **WoT_AntiSpy** (`extras/wot_antispy`) | Volitelný Windows PowerShell nástroj pro omezení Wargaming telemetrie (úprava `hosts`, pravidel Windows Firewallu pro WGC/CEF a volitelného autostartu; obsahuje čistý uninstall a zálohy pro rollback). | [Přehled](extras/wot_antispy/README.md) · [Návod](extras/wot_antispy/src/README.md) |
 
 > Poznámka: Rozšíření ve složce `extras/` **nejsou** `.wotmod` balíčky a spouštějí se samostatně mimo hru (u `WoT_AntiSpy` na vlastní rozhodnutí s právy správce).
@@ -121,6 +123,7 @@ A monorepo of open-source garage UX mods for **World of Tanks** (compiled with P
 
 Prebuilt packages are published on the **[Latest Release](https://github.com/nosmall/WoT_Mods/releases/latest)** page:
 
+* **`Nosmall_WoT_Mods_Manager.zip`** — optional portable Windows GUI manager (extract to a writable folder and run `Nosmall_WoT_Mods_Manager.exe` for 1-click update checks, install/update, mod settings editor, and safe uninstall).
 * **Standalone `.wotmod`** (`nosmall.<mod>_<version>.wotmod`) — if you already have `ModsSettingsAPI` + `ModsListAPI` installed (e.g. via a modpack) or prefer editing `config.json`.
 * **`*_with_menu.zip`** — includes the mod **plus the optional in-game menu** (`ModsSettingsAPI` + `ModsListAPI` + `OpenWG Gameface`) and install instructions.
 * **`nosmall.wot_mods_pack_*_with_menu.zip`** — all mods + in-game menu in a single ZIP archive.
@@ -132,13 +135,14 @@ Prebuilt packages are published on the **[Latest Release](https://github.com/nos
 
 | Mod | Version | WoT | Features | Docs |
 | --- | --- | --- | --- | --- |
-| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.3.1` | `2.4.2.2` | Auto-opens the platoon window after battle (B), configurable garage hotkey (C), optional smart `Battle!` / `Ready!` header button (A), and optional `ModsSettingsAPI` (`Mod configurator`) UI. | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
-| **Auto Collector** (`auto_collector`) | `0.4.0` | `2.4.2.2` | Safely collects free rewards (Clan Supply Tour of Duty, pet first-click synergy, crew post-progression, Holiday Ops resources/piggy bank/free sacks/friends, Advent free doors, Winter Raid) with grouped startup status, read-only manual-choice reminders, optional `ModsSettingsAPI` UI, and strict exclusion of large lootboxes. | [README (CZ/EN)](mods/auto_collector/README.md) |
+| **Platoon Quick Ready** (`platoon_quick_ready`) | `0.3.2` | `2.4.2.2` | Auto-opens the platoon window after battle (B), configurable garage hotkey (C), optional smart `Battle!` / `Ready!` header button (A), and optional `ModsSettingsAPI` (`Mod configurator`) UI. | [README (CZ/EN)](mods/platoon_quick_ready/README.md) |
+| **Auto Collector** (`auto_collector`) | `0.4.1` | `2.4.2.2` | Safely collects free rewards (Clan Supply Tour of Duty, pet first-click synergy, crew post-progression, Holiday Ops resources/piggy bank/free sacks/friends, Advent free doors, Winter Raid) with grouped startup status, read-only manual-choice reminders, optional `ModsSettingsAPI` UI, and strict exclusion of large lootboxes. | [README (CZ/EN)](mods/auto_collector/README.md) |
 
 ### Recommended Extras (non-`.wotmod`)
 
 | Tool | Purpose | Docs |
 | --- | --- | --- |
+| **Nosmall WoT Mods Manager** (`extras/wot_mods_manager`) | Portable Windows GUI utility (Go + WebView2) for update checks, installing/updating `.wotmod` packages and optional in-game menu, editing mod settings, safe uninstall, stale-folder cleanup, and 1-click self-update via GitHub Releases (`manifest.json`). | [Guide (CZ/EN)](extras/wot_mods_manager/README.md) |
 | **WoT_AntiSpy** (`extras/wot_antispy`) | Optional Windows PowerShell utility to limit Wargaming telemetry (manages `hosts`, Windows Firewall rules for WGC/CEF, and optional autostart; includes clean uninstall and rollback backups). | [Overview](extras/wot_antispy/README.md) · [Guide](extras/wot_antispy/src/README.md) |
 
 > Note: Tools under `extras/` are **not** `.wotmod` packages and run standalone outside the game (`WoT_AntiSpy` requires Administrator rights and is strictly optional).

@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "sections": [
+    {
+      "id": "general",
+      "title_cs": "Obecné",
+      "title_en": "General",
+      "fields": [
+        {
+          "path": ["enabled"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Zapnout Platoon Quick Ready",
+          "label_en": "Enable Platoon Quick Ready",
+          "help_cs": "Hlavní vypínač celého modu.",
+          "help_en": "Master switch for the entire mod."
+        },
+        {
+          "path": ["debug_log"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Podrobné logování (debug_log)",
+          "label_en": "Debug logging (debug_log)",
+          "help_cs": "Zapisuje diagnostické údaje do python.log. Běžně nech vypnuté.",
+          "help_en": "Writes diagnostic entries to python.log. Normally keep off."
+        }
+      ]
+    },
+    {
+      "id": "auto_open_window",
+      "title_cs": "Automatické otevření okna čety (Varianta B)",
+      "title_en": "Auto-open platoon window (Variant B)",
+      "fields": [
+        {
+          "path": ["auto_open_window", "enabled"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Zapnout auto-otevírání",
+          "label_en": "Enable auto-open",
+          "help_cs": "Automaticky otevře okno čety v garáži.",
+          "help_en": "Automatically opens the platoon window in the garage."
+        },
+        {
+          "path": ["auto_open_window", "after_battle"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Po návratu z bitvy",
+          "label_en": "After returning from battle",
+          "help_cs": "Otevře okno čety po skončení bitvy.",
+          "help_en": "Opens the platoon window when returning from a battle."
+        },
+        {
+          "path": ["auto_open_window", "on_lobby_enter"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "I při prvním vstupu do garáže",
+          "label_en": "Also on initial garage login",
+          "help_cs": "Otevře okno čety hned po přihlášení do hry.",
+          "help_en": "Opens the platoon window right after logging in."
+        },
+        {
+          "path": ["auto_open_window", "only_when_not_ready"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Jen pokud ještě nejsi Připraven",
+          "label_en": "Only when not ready",
+          "help_cs": "Neotevírá okno, pokud už máš nastavený stav Připraven.",
+          "help_en": "Skips opening when already marked ready."
+        },
+        {
+          "path": ["auto_open_window", "only_when_commander"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Pouze když jsi velitel čety",
+          "label_en": "Only when commander",
+          "help_cs": "Pokud je vypnuto, funguje i jako člen čety.",
+          "help_en": "When off, works for platoon members too."
+        },
+        {
+          "path": ["auto_open_window", "delay_seconds"],
+          "type": "number",
+          "default": 0.8,
+          "min": 0.0,
+          "max": 10.0,
+          "step": 0.1,
+          "unit": "s",
+          "label_cs": "Zpoždění otevření",
+          "label_en": "Open delay",
+          "help_cs": "Čekání po načtení garáže (0.0–10.0 s).",
+          "help_en": "Wait after garage loads (0.0–10.0 s)."
+        },
+        {
+          "path": ["auto_open_window", "retry_delay_seconds"],
+          "type": "number",
+          "default": 0.5,
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "unit": "s",
+          "label_cs": "Interval opakovaných pokusů",
+          "label_en": "Retry interval",
+          "help_cs": "Pauza při synchronizaci čety (0.1–5.0 s).",
+          "help_en": "Delay between retries while syncing platoon state (0.1–5.0 s)."
+        },
+        {
+          "path": ["auto_open_window", "max_retries"],
+          "type": "integer",
+          "default": 6,
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "unit": "x",
+          "label_cs": "Max. počet pokusů",
+          "label_en": "Max retries",
+          "help_cs": "Maximální počet opakovaných pokusů (0–20).",
+          "help_en": "Maximum retry attempts (0–20)."
+        }
+      ]
+    },
+    {
+      "id": "hotkey",
+      "title_cs": "Klávesová zkratka v garáži (Varianta C)",
+      "title_en": "Garage hotkey (Variant C)",
+      "fields": [
+        {
+          "path": ["hotkey", "enabled"],
+          "type": "bool",
+          "default": true,
+          "label_cs": "Zapnout klávesovou zkratku",
+          "label_en": "Enable hotkey",
+          "help_cs": "Povolí rychlé přepnutí stavu Připraven z garáže.",
+          "help_en": "Allows toggling Ready state directly from the garage."
+        },
+        {
+          "path": ["hotkey", "combo"],
+          "type": "hotkey",
+          "default": "ALT+Q",
+          "label_cs": "Kombinace kláves",
+          "label_en": "Key combination",
+          "help_cs": "Např. ALT+Q, F8, CTRL+SHIFT+R (prázdné vypne).",
+          "help_en": "E.g. ALT+Q, F8, CTRL+SHIFT+R (empty disables)."
+        },
+        {
+          "path": ["hotkey", "only_set_ready"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Pouze nastavit Připraven",
+          "label_en": "Only set Ready",
+          "help_cs": "Nechtěným stiskem stav Připraven nezruší.",
+          "help_en": "Prevents accidentally unsetting Ready."
+        },
+        {
+          "path": ["hotkey", "skip_ammo_check"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Přeskočit kontrolu munice",
+          "label_en": "Skip ammo check",
+          "help_cs": "Výchozí false = zachovat kontrolu hry.",
+          "help_en": "Default false keeps the game's ammo check."
+        }
+      ]
+    },
+    {
+      "id": "smart_battle_button",
+      "title_cs": "Chytré tlačítko BITVA! (Varianta A)",
+      "title_en": "Smart Battle button (Variant A)",
+      "fields": [
+        {
+          "path": ["smart_battle_button", "enabled"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Zapnout chytré horní tlačítko",
+          "label_en": "Enable smart header button",
+          "help_cs": "Zašedlé BITVA! změní na aktivní Připraven!, pokud jsi v četě.",
+          "help_en": "Turns disabled Battle! into active Ready! while unready in a platoon."
+        },
+        {
+          "path": ["smart_battle_button", "skip_ammo_check"],
+          "type": "bool",
+          "default": false,
+          "label_cs": "Přeskočit kontrolu munice",
+          "label_en": "Skip ammo check",
+          "help_cs": "Výchozí false = zachovat kontrolu hry.",
+          "help_en": "Default false keeps the game's ammo check."
+        }
+      ]
+    }
+  ]
+}

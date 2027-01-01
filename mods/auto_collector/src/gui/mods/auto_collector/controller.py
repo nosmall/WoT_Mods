@@ -12,14 +12,14 @@ from skeletons.gui.shared.utils import IHangarSpace
 
 from . import (
     COIN_UPDATE_DEBOUNCE_SEC,
-    CONFIG_PATH,
+    LEGACY_CONFIG_PATH,
     MOD_VERSION,
     NORMAL_TASK_TIMEOUT_SEC,
     SETTINGS_RESCAN_DELAY_SEC,
     safe_log,
 )
 from .collectors import build_collectors
-from .config_io import load_config, write_config
+from .config_io import load_config, resolve_config_path, write_config
 from .core import (
     CollectResult,
     SessionGuard,
@@ -44,9 +44,17 @@ def _log(message):
 class AutoCollectorController(object):
     """Coordinates garage scans, sequential auto-collect, and interactive notifications."""
 
-    def __init__(self, config_path=CONFIG_PATH):
-        self._config_path = config_path
-        self._config = load_config(self._config_path, logger=_log)
+    def __init__(self, config_path=None):
+        if config_path is None:
+            self._config_path = resolve_config_path()
+            self._config = load_config(
+                self._config_path,
+                logger=_log,
+                legacy_path=LEGACY_CONFIG_PATH,
+            )
+        else:
+            self._config_path = config_path
+            self._config = load_config(self._config_path, logger=_log, legacy_path=None)
         self._lang = resolve_language(self._config.get('language', 'auto'))
         self._guard = SessionGuard()
         self._collectors = build_collectors(

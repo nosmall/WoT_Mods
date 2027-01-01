@@ -73,8 +73,8 @@ Stáhni z **[GitHub Releases](https://github.com/nosmall/WoT_Mods/releases/lates
 1. Zavři hru.
 2. Zkopíruj soubor `nosmall.auto_collector_<verze>.wotmod` (případně všechny `.wotmod` soubory z `_with_menu.zip`) do `<WOT_DIR>/mods/<verze_hry>/` (při aktualizaci nejprve smaž starší `nosmall.auto_collector_*.wotmod`).
 3. Pokud používáš samostatné duplicitní mody (`aslain.clanrewardsautoclaim_*`, `gravity.pet_gift_auto_claim*`, `gravity.crew_book_auto_claim*`), doporučujeme je odstranit, ať si navzájem nekonkurují.
-4. Spusť hru — při prvním startu se automaticky vytvoří (nebo při aktualizaci bezpečně doplní se zachováním tvých voleb) externí konfigurační soubor s českými komentáři v `_comments`.
-5. **Rollback:** Zavři hru a smaž `nosmall.auto_collector_*.wotmod` (a volitelně `<WOT_DIR>/mods/configs/nosmall/auto_collector/`).
+4. Spusť hru — při prvním startu se automaticky vytvoří (nebo při aktualizaci bezpečně přenese ze staré cesty `mods/configs/nosmall/auto_collector/config.json` se zachováním tvých voleb) externí konfigurační soubor v `%APPDATA%` s českými komentáři v `_comments`.
+5. **Rollback:** Zavři hru a smaž `nosmall.auto_collector_*.wotmod` (a volitelně `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\`).
 
 ### Sestavení ze zdrojového kódu
 
@@ -94,7 +94,7 @@ python tools/build.py --mod auto_collector --deploy-only
 
 ### Konfigurace (`config.json`)
 
-Cesta: `<WOT_DIR>/mods/configs/nosmall/auto_collector/config.json` *(po změně restartuj hru; žije mimo `.wotmod`, takže přežije aktualizace modu i patche hry)*.
+Cesta: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\config.json` *(přes `BigWorld.wg_getPreferencesFilePath()` — přežije smazání/reinstalaci složek `mods/` i `res_mods/` a patche hry; při prvním spuštění se automaticky zmigruje starý `<WOT_DIR>/mods/configs/nosmall/auto_collector/config.json`, pokud existuje)*.
 
 ```json
 {
@@ -231,8 +231,8 @@ Download from **[GitHub Releases](https://github.com/nosmall/WoT_Mods/releases/l
 1. Close the game.
 2. Copy `nosmall.auto_collector_<version>.wotmod` (or all `.wotmod` files from `_with_menu.zip`) into `<WOT_DIR>/mods/<game_version>/` (when updating, delete the previous `nosmall.auto_collector_*.wotmod` first).
 3. Remove overlapping standalone auto-claim mods if present (`aslain.clanrewardsautoclaim_*`, `gravity.pet_gift_auto_claim*`, `gravity.crew_book_auto_claim*`).
-4. Launch the game — the config file is created automatically (or safely migrated while keeping your values) outside `.wotmod`.
-5. **Rollback:** Close the game and delete `nosmall.auto_collector_*.wotmod` (and optionally `<WOT_DIR>/mods/configs/nosmall/auto_collector/`).
+4. Launch the game — the config file is created automatically in `%APPDATA%` (or automatically migrated from the legacy `mods/configs/nosmall/auto_collector/config.json` while keeping your values).
+5. **Rollback:** Close the game and delete `nosmall.auto_collector_*.wotmod` (and optionally `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\`).
 
 ### Building from Source
 
@@ -250,7 +250,7 @@ python tools/build.py --mod auto_collector --deploy-only
 
 ### Configuration (`config.json`)
 
-Path: `<WOT_DIR>/mods/configs/nosmall/auto_collector/config.json` *(restart the game after editing; stored outside `.wotmod` so it persists across updates and WoT patches)*.
+Path: `%APPDATA%\Wargaming.net\WorldOfTanks\mods\nosmall\auto_collector\config.json` *(resolved via `BigWorld.wg_getPreferencesFilePath()` — survives wiping `mods/` / `res_mods/` and WoT patches; automatically migrates from legacy `<WOT_DIR>/mods/configs/nosmall/auto_collector/config.json` on first run)*.
 
 | Key | Type | Default | Range / Values | Description |
 | --- | --- | --- | --- | --- |

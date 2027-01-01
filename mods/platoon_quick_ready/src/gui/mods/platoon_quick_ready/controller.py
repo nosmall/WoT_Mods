@@ -13,8 +13,8 @@ from PlayerEvents import g_playerEvents
 from skeletons.gui.game_control import IPlatoonController
 from skeletons.gui.shared.utils import IHangarSpace
 
-from . import CONFIG_PATH, LOG_PREFIX, MOD_VERSION
-from .config_io import load_config, write_config
+from . import LEGACY_CONFIG_PATH, MOD_VERSION, safe_log
+from .config_io import load_config, resolve_config_path, write_config
 from .core import (
     parse_hotkey_combo,
     should_auto_open,
@@ -27,15 +27,23 @@ from .settings_ui import OptionalModsSettingsAdapter
 
 
 def _log(message):
-    print('%s %s' % (LOG_PREFIX, message))
+    safe_log(message)
 
 
 class PlatoonQuickReadyController(object):
     """Coordinates Variant A (header button), B (auto-open), and C (hotkey)."""
 
-    def __init__(self, config_path=CONFIG_PATH):
-        self._config_path = config_path
-        self._config = load_config(self._config_path, logger=_log)
+    def __init__(self, config_path=None):
+        if config_path is None:
+            self._config_path = resolve_config_path()
+            self._config = load_config(
+                self._config_path,
+                logger=_log,
+                legacy_path=LEGACY_CONFIG_PATH,
+            )
+        else:
+            self._config_path = config_path
+            self._config = load_config(self._config_path, logger=_log, legacy_path=None)
         self._hotkey = parse_hotkey_combo(self._config['hotkey']['combo'])
         self._hotkey_code = self._resolve_key_code(self._hotkey)
         self._platoon_ctrl = None

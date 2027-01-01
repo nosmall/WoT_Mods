@@ -35,6 +35,9 @@ description: >-
 ## 3. Před-releasová kontrola (povinná před commitem `release:`)
 
 ```powershell
+# 0. Rychlý read-only přehled stavu (WoT, compat, git diff, GitHub release, upstream menu)
+python tools/check_status.py --fast
+
 # 1. Fail-closed kontrola: zachytí zapomenutý bump po změně src/res, nesoulad README i rozjetý config_schema.json
 python tools/bump_version.py --check-release
 
@@ -44,6 +47,9 @@ python -m unittest discover -s tools/tests -v
 # 3. Lokální Python 2.7 testy + kompilace všech modů v Dockeru
 python tools/build.py --all
 ```
+
+* Exit kódy `python tools/check_status.py`: `0` = aktuální, `10` = vydat release, `20` = vyžaduje úpravu kódu/metadat. Pokud se lokální tag liší od GitHub latest release, stáhni tagy přes `git fetch --tags`.
+* **Nový mod (`tools/build.py --new <mod_name>`):** `check_status.py` i `check_compat.py` jej objeví automaticky přes `discover_mods()`, ale před prvním releasem je nutné vyplnit `mods/<mod_name>/compat_checks.json` (všechny použité WoT `.pyc` symboly a metody), udržovat `mods/<mod_name>/config_schema.json` 1:1 s `DEFAULT_CONFIG`, doplnit `summary_cs`/`summary_en` v `mod_meta.json` a přidat řádek do tabulky v kořenovém `README.md` (CZ i EN). Nový externí nástroj pod `extras/` (mimo `wot_mods_manager` a `wot_antispy`) je nutné zaregistrovat v `tools/release_deps.json` / `tools/check_status.py`.
 
 ## 4. Jak vydat nový GitHub Release
 

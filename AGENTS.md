@@ -13,6 +13,13 @@
 * **Synchronizace nastavení modů s GUI Managerem (povinné pravidlo):**
   * Při každém přidání, přejmenování, změně výchozí hodnoty/limitu nebo odebrání klíče v `DEFAULT_CONFIG` jakéhokoli modu **musíš současně aktualizovat `mods/<mod_name>/config_schema.json`** (zdroj pravdy pro editor nastavení v `Nosmall WoT Mods Manager`, automaticky vkládaný do `manifest.json`).
   * Shodu automaticky hlídá `python tools/bump_version.py --check-release` i `python -m unittest discover -s tools/tests -v` (fail-closed guard přes AST bez spouštění Python 2.7 kódu).
+* **Kontrola stavu a úspora AI tokenů (`tools/check_status.py`):**
+  * Před ruční analýzou po WoT patchi, při ověřování aktuálnosti modů nebo před releasem vždy nejprve spusť `python tools/check_status.py` (případně `--fast` bez Dockeru nebo `--ai-brief` pro minimální kontext do AI promptu; exit kódy: `0` = aktuální, `10` = vydat release, `20` = vyžaduje úpravu).
+  * Samotný `check_status.py` i `check_compat.py` objevují mody pod `mods/` automaticky (`discover_mods()`), takže při přidání nového modu není nutné skript přepisovat — **povinně** ale musí každý nový i upravený mod udržovat:
+    1. `mods/<mod_name>/compat_checks.json` (všechny WoT `.pyc` moduly, třídy, metody a symboly, na kterých mod závisí — aktualizovat při každém přidání nového WoT importu/hooku v `src/`),
+    2. `mods/<mod_name>/config_schema.json` (1:1 s `DEFAULT_CONFIG`),
+    3. `mods/<mod_name>/mod_meta.json` (`summary_cs`, `summary_en`, `version`, `verified_wot_version`) a řádek v tabulce v kořenovém `README.md` (CZ i EN).
+  * Pouze při přidání **nového externího nástroje v `extras/`** (mimo `wot_mods_manager` a `wot_antispy`) doplň sledování jeho zdrojové složky do `tools/release_deps.json` / `tools/check_status.py`.
 * **GitHub Releases (úsporné CI):**
   * Běžné commity na `main` nespouštějí Docker CI ani release.
   * Nový jednotný Pack Release (`Latest`) se spouští commitem na `main` s prefixem `release:` (např. `release: Auto Collector v0.4.1` → automatický tag `wot-<ver>-rN`, nebo explicitně `release: vX.Y.Z ...`), případně ručně v `Actions → Build & Publish Release Pack`.

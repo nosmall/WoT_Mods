@@ -128,13 +128,59 @@ def resolve_wot_dir(cli_wot_dir):
     raise RuntimeError('Specify --wot-dir or set wot_dir in config.local.json.')
 
 
-def check_mod_compat(mod_name, pkg_cache, tmp_root, game_version):
+class DockerUnavailableError(RuntimeError):
+    """Raised when the Docker CLI is missing or the daemon is unreachable."""
+
+
+_DOCKER_UNAVAILABLE_MARKERS = (
+    'cannot connect to the docker daemon',
+    'error during connect',
+    'open //./pipe/docker',
+    'is the docker daemon running',
+)
+
+
+def _is_docker_unavailable_stderr(stderr_text):
+    lowered = (stderr_text or '').lower()
+    return any(marker in lowered for marker in _DOCKER_UNAVAILABLE_MARKERS)
+
+
+def _run_docker_inspector(mod_name, mod_tmp):
+    cmd = [
+        'docker', 'run', '--rm', '--network', 'none',
+        '-v', f'{mod_tmp.resolve()}:/in:ro',
+        DOCKER_IMAGE,
+        'python', '-c', INSPECTOR_PY27,
+    ]
+    try:
+        res = subprocess.run(
+            cmd, stdin=subprocess.DEVNULL, check=False, text=True, capture_output=True
+        )
+    except FileNotFoundError as exc:
+        raise DockerUnavailableError('Docker CLI not found in PATH.') from exc
+    if res.returncode != 0:
+        stderr = (res.stderr or '').strip()
+        if _is_docker_unavailable_stderr(stderr):
+            raise DockerUnavailableError(f'Docker daemon is unavailable: {stderr}')
+        raise RuntimeError(f'[{mod_name}] Docker inspection failed: {stderr}')
+    return json.loads(res.stdout)
+
+
+def _inspect_single_mod(mod_name, pkg_cache, tmp_root):
     mod_dir = MODS_DIR / mod_name
     meta = load_meta(mod_dir)
+    verified_ver = meta.get('verified_wot_version', 'unknown')
     checks_path = mod_dir / 'compat_checks.json'
     if not checks_path.is_file():
-        print(f'==> [{mod_name}] No compat_checks.json found, skipping.')
-        return True, meta
+        return {
+            'has_checks': False,
+            'verified_wot_version': verified_ver,
+            'ok': True,
+            'critical_failures': [],
+            'feature_warnings': [],
+            'checks': [],
+            'skipped_optional': [],
+        }, meta
 
     with checks_path.open('r', encoding='utf-8') as handle:
         spec = json.load(handle)
@@ -164,49 +210,124 @@ def check_mod_compat(mod_name, pkg_cache, tmp_root, game_version):
         if rel_path in znames:
             (mod_tmp / local_file).write_bytes(zf.read(rel_path))
 
-    verified_ver = meta.get('verified_wot_version', 'unknown')
     if manifest_checks:
         (mod_tmp / 'manifest.json').write_text(
             json.dumps({'checks': manifest_checks}, indent=2), encoding='utf-8'
         )
-        cmd = [
-            'docker', 'run', '--rm', '--network', 'none',
-            '-v', f'{mod_tmp.resolve()}:/in:ro',
-            DOCKER_IMAGE,
-            'python', '-c', INSPECTOR_PY27,
-        ]
-        res = subprocess.run(
-            cmd, stdin=subprocess.DEVNULL, check=False, text=True, capture_output=True
-        )
-        if res.returncode != 0:
-            raise RuntimeError(f'[{mod_name}] Docker inspection failed: {res.stderr.strip()}')
-        results = json.loads(res.stdout)
+        results = _run_docker_inspector(mod_name, mod_tmp)
     else:
         results = []
 
+    critical_failures = []
+    feature_warnings = []
+    for r in results:
+        if r['errors']:
+            detail = {
+                'feature': r['feature'],
+                'path': r['path'],
+                'errors': list(r['errors']),
+            }
+            if r['severity'] == 'critical':
+                critical_failures.append(detail)
+            else:
+                feature_warnings.append(detail)
+
+    return {
+        'has_checks': True,
+        'verified_wot_version': verified_ver,
+        'ok': not critical_failures and not feature_warnings,
+        'critical_failures': critical_failures,
+        'feature_warnings': feature_warnings,
+        'checks': results,
+        'skipped_optional': skipped_items,
+    }, meta
+
+
+def _format_mod_compat_report(mod_name, entry, game_version):
+    if not entry['has_checks']:
+        print(f'==> [{mod_name}] No compat_checks.json found, skipping.')
+        return
+    results = entry['checks']
+    skipped_items = entry['skipped_optional']
+    verified_ver = entry['verified_wot_version']
     print(
         f'==> [{mod_name}] Game={game_version} | verified_wot_version={verified_ver} '
         f'| checks={len(results)} | skipped_optional={len(skipped_items)}'
     )
-    all_ok = True
     for r in results:
         if not r['errors']:
             print(f"  [OK]   {r['feature']} ({r['path']})")
         else:
-            all_ok = False
             tag = 'FAIL' if r['severity'] == 'critical' else 'WARN'
             print(f"  [{tag}] {r['feature']} ({r['path']}):")
             for err in r['errors']:
                 print(f'         - {err}')
     for s in skipped_items:
         print(f"  [SKIP] {s['feature']} (optional {s.get('pkg')} not installed)")
-    if all_ok and verified_ver != game_version:
+    if entry['ok'] and verified_ver != game_version:
         print(
             f'  [INFO] API checks passed on WoT {game_version} '
             f'(currently marked verified for {verified_ver}). '
             'Run with --update-verified after a quick in-game test.'
         )
-    return all_ok, meta
+
+
+def check_mod_compat(mod_name, pkg_cache, tmp_root, game_version):
+    entry, meta = _inspect_single_mod(mod_name, pkg_cache, tmp_root)
+    _format_mod_compat_report(mod_name, entry, game_version)
+    return entry['ok'], meta
+
+
+def collect_compat_report(wot_dir, targets=None):
+    """Run read-only bytecode compatibility checks and return a structured report."""
+    wot_path = Path(wot_dir)
+    game_version = read_game_version(wot_path)
+    packages_dir = wot_path / 'res' / 'packages'
+    scripts_pkg = packages_dir / 'scripts.pkg'
+    if not scripts_pkg.is_file():
+        raise RuntimeError(f'Missing scripts.pkg: {scripts_pkg}')
+
+    available = discover_mods()
+    if targets is None:
+        selected = available
+    else:
+        selected = list(targets)
+        for mod_name in selected:
+            if mod_name not in available:
+                raise RuntimeError(f"Unknown mod '{mod_name}'. Available: {', '.join(available)}")
+
+    needed_pkgs = {'scripts.pkg'}
+    for mod_name in selected:
+        checks_path = MODS_DIR / mod_name / 'compat_checks.json'
+        if checks_path.is_file():
+            with checks_path.open('r', encoding='utf-8') as handle:
+                spec = json.load(handle)
+            for item in spec.get('checks', []):
+                needed_pkgs.add(item.get('pkg', 'scripts.pkg'))
+
+    tmp_root = BUILD_DIR / '_compat_tmp'
+    opened_zips = []
+    pkg_cache = {}
+    mods_report = {}
+    try:
+        for pkg_name in sorted(needed_pkgs):
+            pkg_path = packages_dir / pkg_name
+            if pkg_path.is_file():
+                zf = zipfile.ZipFile(pkg_path, 'r')
+                opened_zips.append(zf)
+                pkg_cache[pkg_name] = (zf, set(zf.namelist()))
+            else:
+                pkg_cache[pkg_name] = None
+        for mod_name in selected:
+            entry, _ = _inspect_single_mod(mod_name, pkg_cache, tmp_root)
+            mods_report[mod_name] = entry
+    finally:
+        for zf in opened_zips:
+            zf.close()
+        if tmp_root.exists():
+            shutil.rmtree(tmp_root, onerror=force_remove_readonly)
+
+    return {'game_version': game_version, 'mods': mods_report}
 
 
 def update_verified_version(mod_name, game_version):
@@ -234,12 +355,6 @@ def main():
     args = parser.parse_args()
 
     wot_dir = resolve_wot_dir(args.wot_dir)
-    game_version = read_game_version(wot_dir)
-    packages_dir = wot_dir / 'res' / 'packages'
-    scripts_pkg = packages_dir / 'scripts.pkg'
-    if not scripts_pkg.is_file():
-        raise RuntimeError(f'Missing scripts.pkg: {scripts_pkg}')
-
     available = discover_mods()
     if args.check_all or (not args.mod and len(available) >= 1):
         targets = available
@@ -248,40 +363,16 @@ def main():
     else:
         raise RuntimeError(f"Unknown mod '{args.mod}'. Available: {', '.join(available)}")
 
-    # Gather required/optional package names across selected mods.
-    needed_pkgs = {'scripts.pkg'}
-    for mod_name in targets:
-        checks_path = MODS_DIR / mod_name / 'compat_checks.json'
-        if checks_path.is_file():
-            with checks_path.open('r', encoding='utf-8') as handle:
-                spec = json.load(handle)
-            for item in spec.get('checks', []):
-                needed_pkgs.add(item.get('pkg', 'scripts.pkg'))
-
-    tmp_root = BUILD_DIR / '_compat_tmp'
+    report = collect_compat_report(wot_dir, targets=targets)
+    game_version = report['game_version']
     overall_ok = True
-    opened_zips = []
-    pkg_cache = {}
-    try:
-        for pkg_name in sorted(needed_pkgs):
-            pkg_path = packages_dir / pkg_name
-            if pkg_path.is_file():
-                zf = zipfile.ZipFile(pkg_path, 'r')
-                opened_zips.append(zf)
-                pkg_cache[pkg_name] = (zf, set(zf.namelist()))
-            else:
-                pkg_cache[pkg_name] = None
-        for mod_name in targets:
-            ok, _ = check_mod_compat(mod_name, pkg_cache, tmp_root, game_version)
-            if ok and args.update_verified:
-                update_verified_version(mod_name, game_version)
-            if not ok:
-                overall_ok = False
-    finally:
-        for zf in opened_zips:
-            zf.close()
-        if tmp_root.exists():
-            shutil.rmtree(tmp_root, onerror=force_remove_readonly)
+    for mod_name in targets:
+        entry = report['mods'][mod_name]
+        _format_mod_compat_report(mod_name, entry, game_version)
+        if entry['ok'] and args.update_verified:
+            update_verified_version(mod_name, game_version)
+        if not entry['ok']:
+            overall_ok = False
 
     if args.update_verified and overall_ok:
         sync_root_readme_versions()

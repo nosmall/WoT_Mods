@@ -6,8 +6,12 @@ Praktický návod, jak po novém patchi hry bezpečně ověřit kompatibilitu mo
 
 ## 1. Rychlý postup krok za krokem
 
-1. **Přečti novou verzi hry** z `<WOT_DIR>/version.xml` a aktualizuj `"wot_version"` ve svém lokálním `config.local.json`.
-2. **Spusť read-only kontrolu API** (nic v instalaci nemění):
+1. **Spusť souhrnnou read-only kontrolu** (zjistí verzi hry z `<WOT_DIR>/version.xml`, API kompatibilitu, stav releasu, upstream menu i případné chyby v `game.log` bez spotřeby AI tokenů; při potřebě rychlého přehledu bez Dockeru přidej `--fast`, pro stručný výstup do AI promptu `--ai-brief`):
+   ```powershell
+   python tools/check_status.py
+   ```
+   *(Exit kódy: `0` = aktuální, `10` = vydat release, `20` = vyžaduje úpravu kódu/metadat. Podle výsledku případně aktualizuj `"wot_version"` ve svém lokálním `config.local.json`.)*
+2. **Nebo spusť samostatně read-only kontrolu API** (nic v instalaci nemění):
    ```powershell
    python tools/check_compat.py --all
    ```

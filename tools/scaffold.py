@@ -46,11 +46,47 @@ def create_mod_scaffold(mods_dir, mod_name, author='nosmall'):
         'verified_wot_version': 'unverified',
         'name': title,
         'description': f'TODO: describe {title}.',
+        'summary_cs': f'TODO: kratky popis modu {title}.',
+        'summary_en': f'TODO: short summary of {title}.',
         'author': author,
         'entry_module': entry_module,
     }
     (mod_dir / 'mod_meta.json').write_text(
-        json.dumps(meta, indent=2) + '\n', encoding='utf-8'
+        json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8'
+    )
+
+    config_schema = {
+        'schema_version': 1,
+        'sections': [
+            {
+                'id': 'general',
+                'title_cs': 'Obecné',
+                'title_en': 'General',
+                'fields': [
+                    {
+                        'path': ['enabled'],
+                        'type': 'bool',
+                        'default': True,
+                        'label_cs': f'Zapnout {title}',
+                        'label_en': f'Enable {title}',
+                        'help_cs': 'Hlavní vypínač celého modu.',
+                        'help_en': 'Master switch for the entire mod.',
+                    },
+                    {
+                        'path': ['debug_log'],
+                        'type': 'bool',
+                        'default': False,
+                        'label_cs': 'Podrobné logování (debug_log)',
+                        'label_en': 'Debug logging (debug_log)',
+                        'help_cs': 'Zapisuje diagnostické údaje do game.log. Běžně nech vypnuté.',
+                        'help_en': 'Writes diagnostic entries to game.log. Normally keep off.',
+                    },
+                ],
+            }
+        ],
+    }
+    (mod_dir / 'config_schema.json').write_text(
+        json.dumps(config_schema, indent=2, ensure_ascii=False) + '\n', encoding='utf-8'
     )
 
     (mod_dir / 'README.md').write_text(

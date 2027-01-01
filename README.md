@@ -58,6 +58,7 @@ WoT_Mods/
 │   ├── build.py               # testy, kompilace, balení a deploy (--mod, --all, --new)
 │   ├── bump_version.py        # povýšení SemVer / WoT verze + fail-closed release guard
 │   ├── check_compat.py        # read-only kontrola API kompatibility po patchi WoT
+│   ├── check_status.py        # read-only souhrnna kontrola (WoT, compat, release, upstream)
 │   ├── package_release.py     # tvorba release assetů (.wotmod, *_with_menu.zip, pack, SHA256)
 │   ├── release_deps.json      # konfigurace upstream menu závislostí a whitelistu WoT_AntiSpy
 │   └── scaffold.py            # generátor kostry nového izolovaného modu
@@ -92,6 +93,11 @@ python tools/build.py --new nazev_modu
 # Nasadit do lokální hry (vyžaduje config.local.json a zavřenou hru)
 python tools/build.py --mod platoon_quick_ready --deploy
 python tools/build.py --mod platoon_quick_ready --deploy-only
+
+# Rychlá read-only kontrola stavu (šetří čas i AI tokeny: exit 0=OK, 10=release, 20=úprava)
+python tools/check_status.py
+python tools/check_status.py --fast
+python tools/check_status.py --fast --ai-brief
 
 # Po aktualizaci hry: read-only kontrola API proti scripts.pkg
 python tools/check_compat.py --all
@@ -170,6 +176,7 @@ WoT_Mods/
 │   ├── build.py               # test, compile, package, deploy (--mod, --all, --new)
 │   ├── bump_version.py        # SemVer / WoT version bumper & fail-closed release guard
 │   ├── check_compat.py        # read-only API compatibility check after a WoT patch
+│   ├── check_status.py        # read-only status summary (WoT, compat, release, upstream)
 │   ├── package_release.py     # release packager (.wotmod, *_with_menu.zip, pack, SHA256)
 │   ├── release_deps.json      # upstream menu dependency config & WoT_AntiSpy whitelist
 │   └── scaffold.py            # isolated mod scaffold generator
@@ -204,6 +211,11 @@ python tools/build.py --new my_new_mod
 # Deploy to local game folder (requires config.local.json and closed game)
 python tools/build.py --mod platoon_quick_ready --deploy
 python tools/build.py --mod platoon_quick_ready --deploy-only
+
+# Quick read-only status check (saves time & AI tokens: exit 0=OK, 10=release, 20=action)
+python tools/check_status.py
+python tools/check_status.py --fast
+python tools/check_status.py --fast --ai-brief
 
 # After a WoT patch: read-only API compatibility check against scripts.pkg
 python tools/check_compat.py --all

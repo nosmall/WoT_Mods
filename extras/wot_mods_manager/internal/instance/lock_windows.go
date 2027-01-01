@@ -26,7 +26,11 @@ func MutexName() string {
 // Acquire takes the named mutex, retrying for up to wait so a relaunched copy
 // during self-update can take over cleanly while the previous process exits.
 func Acquire(wait time.Duration) (func(), error) {
-	name, err := windows.UTF16PtrFromString(mutexName)
+	return acquireByName(mutexName, wait)
+}
+
+func acquireByName(rawName string, wait time.Duration) (func(), error) {
+	name, err := windows.UTF16PtrFromString(rawName)
 	if err != nil {
 		return nil, err
 	}

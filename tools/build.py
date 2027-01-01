@@ -36,6 +36,8 @@ from scaffold import create_mod_scaffold
 FORBIDDEN_ARCHIVE_PATHS = {
     'res/scripts/client/gui/mods/__init__.pyc',
 }
+REPRODUCIBLE_EPOCH = 1767225600  # 2026-01-01T00:00:00Z
+REPRODUCIBLE_ZIP_DT = (2026, 1, 1, 0, 0, 0)
 
 
 def resolve_target_mods(mod_name, build_all):
@@ -141,8 +143,9 @@ def compile_sources(mod_name, meta):
         container_roots.append('/gen')
 
     run_docker_python27(
-        "import os, py_compile\n"
+        "import os, py_compile, struct\n"
         f"roots = [r for r in {container_roots!r} if os.path.isdir(r)]\n"
+        f"fixed_mtime = struct.pack('<I', {REPRODUCIBLE_EPOCH})\n"
         "out_root = '/out'\n"
         "for src_root in roots:\n"
         "    for cur, _, files in os.walk(src_root):\n"
@@ -156,6 +159,9 @@ def compile_sources(mod_name, meta):
         "            if not os.path.isdir(dst_dir):\n"
         "                os.makedirs(dst_dir)\n"
         "            py_compile.compile(src_path, cfile=dst_path, dfile=rel, doraise=True)\n"
+        "            with open(dst_path, 'r+b') as fh:\n"
+        "                fh.seek(4)\n"
+        "                fh.write(fixed_mtime)\n"
         "            print('Compiled: ' + rel + 'c')\n",
         mounts=mounts,
         workdir='/out',
@@ -207,11 +213,17 @@ def package_wotmod(mod_name, mod_dir, meta, pyc_root, pycs):
     meta_xml = render_meta_xml(meta)
     res_dir = mod_dir / 'res'
 
+    def write_stored(zf, arcname, data, is_dir=False):
+        zi = zipfile.ZipInfo(filename=arcname, date_time=REPRODUCIBLE_ZIP_DT)
+        zi.compress_type = zipfile.ZIP_STORED
+        zi.external_attr = ((0o755 << 16) | 0x10) if is_dir else (0o644 << 16)
+        zf.writestr(zi, data)
+
     with zipfile.ZipFile(archive_path, mode='w', compression=zipfile.ZIP_STORED) as zf:
-        zf.writestr('meta.xml', meta_xml)
+        write_stored(zf, 'meta.xml', meta_xml)
         config_schema_path = mod_dir / 'config_schema.json'
         if config_schema_path.is_file():
-            zf.writestr('config_schema.json', config_schema_path.read_bytes())
+            write_stored(zf, 'config_schema.json', config_schema_path.read_bytes())
         seen_dirs = set()
 
         def ensure_dir(rel_dir):
@@ -225,7 +237,7 @@ def package_wotmod(mod_name, mod_dir, meta, pyc_root, pycs):
                 entry = acc + '/'
                 if entry not in seen_dirs:
                     seen_dirs.add(entry)
-                    zf.writestr(entry, b'')
+                    write_stored(zf, entry, b'', is_dir=True)
 
         for pyc in pycs:
             rel = pyc.relative_to(pyc_root).as_posix()
@@ -233,7 +245,7 @@ def package_wotmod(mod_name, mod_dir, meta, pyc_root, pycs):
             if arcname in FORBIDDEN_ARCHIVE_PATHS:
                 raise RuntimeError(f'Refusing to package forbidden override: {arcname}')
             ensure_dir(os.path.dirname(arcname))
-            zf.writestr(arcname, pyc.read_bytes())
+            write_stored(zf, arcname, pyc.read_bytes())
 
         if res_dir.is_dir():
             for asset in sorted(res_dir.rglob('*')):
@@ -244,7 +256,7 @@ def package_wotmod(mod_name, mod_dir, meta, pyc_root, pycs):
                 rel = asset.relative_to(res_dir).as_posix()
                 arcname = f'res/{rel}'
                 ensure_dir(os.path.dirname(arcname))
-                zf.writestr(arcname, asset.read_bytes())
+                write_stored(zf, arcname, asset.read_bytes())
 
     with zipfile.ZipFile(archive_path, mode='r') as zf:
         for info in zf.infolist():

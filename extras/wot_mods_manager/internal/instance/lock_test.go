@@ -4,16 +4,19 @@ package instance
 
 import (
 	"errors"
+	"fmt"
+	"os"
 	"testing"
 	"time"
 )
 
 func TestAcquireSingleInstance(t *testing.T) {
-	release, err := Acquire(0)
+	testMutex := fmt.Sprintf(`Local\NosmallWoTModsManager_Test_%d_%d`, os.Getpid(), time.Now().UnixNano())
+	release, err := acquireByName(testMutex, 0)
 	if err != nil {
-		t.Fatalf("first Acquire failed: %v", err)
+		t.Fatalf("first acquireByName failed: %v", err)
 	}
-	if _, err := Acquire(0); !errors.Is(err, ErrAlreadyRunning) {
+	if _, err := acquireByName(testMutex, 0); !errors.Is(err, ErrAlreadyRunning) {
 		release()
 		t.Fatalf("expected ErrAlreadyRunning, got %v", err)
 	}
@@ -21,9 +24,9 @@ func TestAcquireSingleInstance(t *testing.T) {
 	// Calling release twice must be safe (idempotent).
 	release()
 
-	release2, err := Acquire(200 * time.Millisecond)
+	release2, err := acquireByName(testMutex, 200*time.Millisecond)
 	if err != nil {
-		t.Fatalf("re-Acquire after release failed: %v", err)
+		t.Fatalf("re-acquire after release failed: %v", err)
 	}
 	release2()
 }

@@ -237,3 +237,18 @@ func TestEvaluateManagerUpdate(t *testing.T) {
 		t.Fatalf("expected no update when versions equal, got %+v", uSame)
 	}
 }
+
+func TestSameSemVerWithDifferentSHAIsUpToDate(t *testing.T) {
+	manifest := &Manifest{
+		Mods: []ManifestMod{
+			{ID: "nosmall.a", Slug: "a", Name: "Mod A", Version: "0.4.1", SHA256: "newbuildhash"},
+		},
+	}
+	installed := []InstalledPkg{
+		{ID: "nosmall.a", Version: "0.4.1", SHA256: "oldbuildhash", FileName: "nosmall.a_0.4.1.wotmod"},
+	}
+	views := ComputeModViews(manifest, installed, "2.4.2.2", nil)
+	if len(views) != 1 || views[0].Status != ModStatusUpToDate {
+		t.Fatalf("expected same SemVer to be up_to_date regardless of rebuild hash, got %+v", views)
+	}
+}

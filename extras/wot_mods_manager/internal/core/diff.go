@@ -127,16 +127,7 @@ func isSameOrNewer(pkg InstalledPkg, target ManifestMod) bool {
 	if err != nil {
 		return strings.EqualFold(pkg.SHA256, target.SHA256)
 	}
-	if cmp > 0 {
-		return true
-	}
-	if cmp < 0 {
-		return false
-	}
-	if target.SHA256 != "" && pkg.SHA256 != "" {
-		return strings.EqualFold(pkg.SHA256, target.SHA256)
-	}
-	return true
+	return cmp >= 0
 }
 
 // MenuPackagePrefix extracts the stable prefix before "_<version>.wotmod".

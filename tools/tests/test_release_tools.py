@@ -211,6 +211,10 @@ class ReleaseToolsTest(unittest.TestCase):
                 info = zf.getinfo('config_schema.json')
                 self.assertEqual(info.compress_type, zipfile.ZIP_STORED)
                 self.assertEqual(zf.read('config_schema.json'), schema_bytes)
+            first_hash = _manifest.sha256_file(out)
+            with mock.patch.object(build, 'DIST_DIR', fake_dist):
+                out2 = build.package_wotmod('demo', mod_dir, meta, pyc_root, [entry_pyc])
+            self.assertEqual(first_hash, _manifest.sha256_file(out2))
 
 
 if __name__ == '__main__':
